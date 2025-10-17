@@ -1,0 +1,9 @@
+<div class="main-layout">
+  <app-sidebar [menuItems]="menuItems" [visible]="sidebarVisible" (toggleSidebar)="toggleSidebar()"></app-sidebar>
+  <div class="main-content" [class.sidebar-hidden]="!sidebarVisible">
+    <app-menubar (toggleSidebar)="toggleSidebar()"></app-menubar>
+    <div class="content-area">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>

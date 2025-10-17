@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <style>
+      body { font-family: Inter, Arial, sans-serif; background: #f5f7fb; margin:0; }
+      .login-shell { height:100vh; display:flex; align-items:center; justify-content:center }
+      .login-card { width:360px; padding:20px; background:white; border-radius:8px; box-shadow:0 6px 18px rgba(16,24,40,0.08) }
+      .login-card h2{ margin:0 0 12px }
+      .login-card label{ display:block; font-size:0.9rem; margin-bottom:8px }
+      .login-card input{ width:100%; padding:10px; margin-top:6px; box-sizing:border-box; border-radius:6px; border:1px solid #e6e9ef }
+      .actions{ display:flex; justify-content:flex-end; margin-top:12px }
+      button{ padding:8px 12px; border-radius:6px; background:#3b82f6; color:white; border:0 }
+      #showLoader{ display:none; margin-right:8px }
+    </style>
+  </head>
+  <body>
+    <div class="login-shell">
+      <form id="loginForm" class="login-card">
+        <h2>Login</h2>
+        <label>
+          Usuario
+          <input id="usuario" name="usuario" type="text" autocomplete="username" />
+        </label>
+        <label>
+          Contraseña
+          <input id="contrasena" name="contrasena" type="password" autocomplete="current-password" />
+        </label>
+        <div class="actions">
+          <span id="showLoader">Cargando...</span>
+          <button id="btnSubmit" type="submit">Entrar</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- jQuery (since your function uses $.ajax) -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js" integrity="sha256-3fp9a+Yd9gq3yY1d0Y3G3KQeY8/6mBQp3+9+8y0iRMw=" crossorigin="anonymous"></script>
+    <!-- SweetAlert2 for alerts (Swal.fire) -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+      // Tu función adaptada para funcionar desde una página estática.
+      function enviarDatos(e){
+          e.preventDefault();
+          const usuario = document.querySelector('#usuario').value.trim();
+          const contrasena = document.querySelector('#contrasena').value.trim();
+          const btn = document.querySelector('#btnSubmit');
+          if(usuario === "" || contrasena === ""){
+              Swal.fire("Todos los campos son obligatorios", "", "error");
+              return;
+          }
+          $.ajax({
+              url: '/PIMS/AccesoWebApp?bnd=1', // ruta relativa para que el dev-server proxy la reenvíe
+              type: 'POST',
+              data: {usuario, contrasena},
+              beforeSend: function (){
+                  document.getElementById("showLoader").style.display = 'inline';
+                  btn.style.display = 'none';
+              },
+              success: function (response) {
+                  try{
+                      const array = typeof response === 'object' ? response : JSON.parse(response);
+                      if(array.success === true){
+                          sessionStorage.setItem("usuario", array.idUsuario);
+                          sessionStorage.setItem("idpuesto", array.idpuesto);
+                          sessionStorage.setItem("idpuestoI", array.idpuesto);
+                          // redirigir al recurso del backend (ruta relativa al contexto de la app)
+                          window.location.href = '/PIMS/webResponsive/bienvenida.jsp?resul=1';
+                      }else{
+                          Swal.fire("No se encontro al usuario", "", "error");
+                      }
+                  }catch(err){
+                      console.error('Respuesta no válida', err, response);
+                      Swal.fire('Error en la respuesta del servidor', '', 'error');
+                  }
+                  btn.style.display = 'inline-block';
+                  document.getElementById("showLoader").style.display = 'none';
+              },
+              error: function (xhr, status, err) {
+                  console.log("Error", status, err);
+                  Swal.fire('Error de comunicación con el servidor', '', 'error');
+                  btn.style.display = 'inline-block';
+                  document.getElementById("showLoader").style.display = 'none';
+              }
+          });
+      }
+
+      document.getElementById('loginForm').addEventListener('submit', enviarDatos);
+    </script>
+  </body>
+</html>

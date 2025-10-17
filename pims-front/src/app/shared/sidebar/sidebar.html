@@ -1,0 +1,9 @@
+<div class="sidebar" [ngClass]="{'active': visible, 'mini-mobile': isMobile && !isMobileExpanded, 'expanded-mobile': isMobile && isMobileExpanded}">
+  <div class="sidebar-header">
+    <h3 *ngIf="!isMobile || isMobileExpanded">PIMS</h3>
+    <button pButton icon="pi pi-bars" class="menu-btn" (click)="toggleMobileSidebar()"></button>
+  </div>
+  <div class="sidebar-scroll">
+    <p-panelMenu [model]="menuItems" [style]="{'width':'100%'}"></p-panelMenu>
+  </div>
+</div>

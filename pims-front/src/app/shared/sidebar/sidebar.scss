@@ -1,0 +1,125 @@
+// Opciones de transición para personalizar fácilmente
+$sidebar-transition: cubic-bezier(0.77,0,0.175,1);
+$sidebar-duration: 0.35s;
+$sidebar-fade-transition: cubic-bezier(0.77,0,0.175,1);
+$sidebar-fade-duration: 0.35s;
+
+.sidebar {
+  width: 260px;
+  background: #fff;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.07);
+  height: 100vh;
+  overflow-y: auto;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  transition: transform $sidebar-duration $sidebar-transition, width $sidebar-duration $sidebar-transition;
+  transform: translateX(0);
+  will-change: transform, width;
+  display: flex;
+  flex-direction: column;
+
+  &.mini-mobile {
+    width: 47px !important;
+    min-width: 47px !important;
+    max-width: 47px !important;
+    padding: 0;
+    box-shadow: 2px 0 8px rgba(0,0,0,0.04);
+    background: #cfd8dc;
+    .sidebar-title, h3 {
+      display: none;
+    }
+    .p-panelmenu .p-panelmenu-content {
+      padding: 0;
+    }
+    .p-panelmenu .p-menuitem-link {
+      padding: 0;
+      justify-content: center;
+      align-items: center;
+      height: 48px;
+      display: flex;
+    }
+    .p-panelmenu .p-menuitem-icon {
+      font-size: 1.6rem;
+      margin-right: 0;
+      color: #cfd8dc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .p-panelmenu .p-menuitem-text {
+      display: none !important;
+    }
+    .sidebar-close {
+      display: none;
+    }
+  }
+  &.expanded-mobile {
+    width: 220px !important;
+    min-width: 220px !important;
+    max-width: 220px !important;
+    .p-panelmenu .p-menuitem-link {
+      justify-content: flex-start;
+      padding-left: 1.5rem;
+    }
+    .p-panelmenu .p-menuitem-text {
+      display: inline-block;
+    }
+    h3 {
+      display: block;
+    }
+  }
+}
+.sidebar:not(.active) {
+  transform: translateX(-100%);
+}
+// Animación para el contenido del menú
+.p-panelmenu .p-panelmenu-content {
+  animation: fadeInMenu $sidebar-fade-duration $sidebar-fade-transition;
+}
+@keyframes fadeInMenu {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  border-bottom: 1px solid #eee;
+}
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+@media (max-width: 800px) {
+  .sidebar {
+    width: 200px;
+  }
+}
+@media (max-width: 600px) {
+  .sidebar {
+    transition: width $sidebar-duration $sidebar-transition;
+  }
+}
+.menu-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.sidebar-header {
+  padding: 0.75rem;
+  font-size: 1rem;
+}
+.sidebar-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}

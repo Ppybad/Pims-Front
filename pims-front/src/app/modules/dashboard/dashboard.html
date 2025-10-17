@@ -1,0 +1,138 @@
+<div class="dashboard-container">
+  
+    <!-- Sidebar -->
+    <!--div class="layout-sidebar" [ngClass]="{'active': sidebarVisible}">
+      <div class="sidebar-header">
+        <h3>PIMS</h3>
+      </div>
+      <p-panelMenu [model]="menuItems" [style]="{'width':'100%'}"></p-panelMenu>
+    </div-->
+
+    <!-- Main Content -->
+    
+      <!-- Top Menubar -->
+      <!--p-menubar>
+        <ng-template pTemplate="start">
+          <button pButton icon="pi pi-bars" (click)="sidebarVisible = !sidebarVisible" class="p-button-text"></button>
+        </ng-template>
+        <ng-template pTemplate="end">
+          <p-button id="logout" (click)="logout()" label="Logout" icon="pi pi-power-off" styleClass="p-button-danger"></p-button>
+        </ng-template>
+      </p-menuba-->
+
+      <!-- Content Area -->
+      <div class="layout-content p-4">
+        <!-- Dashboard Section -->
+        <div *ngIf="activeItem === 'dashboard'">
+          <h2><i class="pi pi-chart-bar mr-2"></i>Dashboard</h2>
+          <div class="grid">
+            <div class="col-12">
+              <p-card styleClass="mb-4" header="Análisis Financiero" subheader="Ingresos y Gastos">
+                <ng-template pTemplate="header">
+                  <div class="flex align-items-center">
+                    <i class="pi pi-chart-line text-primary mr-2" style="font-size: 1.5rem"></i>
+                    <span class="font-bold">Análisis Financiero</span>
+                  </div>
+                </ng-template>
+                <div style="height: 300px">
+                  <p-chart type="bar" [data]="chartData" [options]="chartOptions"></p-chart>
+                </div>
+              </p-card>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transactions Section -->
+        <div *ngIf="activeItem === 'transactions'">
+          <h2><i class="pi pi-money-bill mr-2"></i>Transacciones</h2>
+          <p-card styleClass="mb-4">
+            <ng-template pTemplate="header">
+              <div class="flex align-items-center">
+                <i class="pi pi-list text-primary mr-2" style="font-size: 1.5rem"></i>
+                <span class="font-bold">Historial de Transacciones</span>
+              </div>
+            </ng-template>
+            <p-table [value]="transactions" styleClass="p-datatable-sm" [tableStyle]="{'min-width': '50rem'}">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th><i class="pi pi-id-card mr-2"></i>Id</th>
+                  <th><i class="pi pi-user mr-2"></i>Name</th>
+                  <th><i class="pi pi-dollar mr-2"></i>Coin</th>
+                  <th><i class="pi pi-calendar mr-2"></i>Date</th>
+                  <th><i class="pi pi-sync mr-2"></i>Process</th>
+                  <th><i class="pi pi-wallet mr-2"></i>Amount</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-transaction>
+                <tr>
+                  <td>{{transaction.id}}</td>
+                  <td>{{transaction.name}}</td>
+                  <td>{{transaction.coin}}</td>
+                  <td>{{transaction.date}}</td>
+                  <td>
+                    <span [ngClass]="{'bg-success text-white': transaction.process === 'Buy', 'bg-danger text-white': transaction.process === 'Sell'}" 
+                          class="p-1 px-2 rounded">
+                      <i class="pi" [ngClass]="{'pi-arrow-up': transaction.process === 'Sell', 'pi-arrow-down': transaction.process === 'Buy'}"></i>
+                      {{transaction.process}}
+                    </span>
+                  </td>
+                  <td>{{transaction.amount}}</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </p-card>
+        </div>
+
+        <!-- Wallet Section -->
+        <div *ngIf="activeItem === 'wallet'">
+          <h2><i class="pi pi-wallet mr-2"></i>Mi Cartera</h2>
+          <p-card styleClass="mb-4">
+            <ng-template pTemplate="header">
+              <div class="flex align-items-center">
+                <i class="pi pi-chart-pie text-primary mr-2" style="font-size: 1.5rem"></i>
+                <span class="font-bold">Distribución de Activos</span>
+              </div>
+            </ng-template>
+            <div class="grid">
+              <div class="col-12 md:col-6">
+                <div class="wallet-progress">
+                  <div *ngFor="let item of walletData" class="wallet-item mb-3">
+                    <div class="flex justify-content-between mb-1">
+                      <span><i class="pi pi-dollar mr-2"></i>{{item.currency}} ({{item.percentage}}%)</span>
+                    </div>
+                    <div class="progress-bar" [ngStyle]="{'--progress': item.percentage + '%', '--color': getColorForCurrency(item.currency)}"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 md:col-6">
+                <h4><i class="pi pi-info-circle mr-2"></i>Distribución de Activos</h4>
+                <p><i class="pi pi-shield mr-2"></i>Tu cartera está diversificada entre diferentes monedas y activos para maximizar el rendimiento y minimizar el riesgo.</p>
+              </div>
+            </div>
+          </p-card>
+        </div>
+
+        <!-- Settings Section -->
+        <div *ngIf="activeItem === 'settings'">
+          <h2><i class="pi pi-cog mr-2"></i>Configuración</h2>
+          <p-card styleClass="mb-4">
+            <ng-template pTemplate="header">
+              <div class="flex align-items-center">
+                <i class="pi pi-user-edit text-primary mr-2" style="font-size: 1.5rem"></i>
+                <span class="font-bold">Preferencias de Usuario</span>
+              </div>
+            </ng-template>
+            <div class="p-3">
+              <h4><i class="pi pi-sliders-h mr-2"></i>Preferencias de Usuario</h4>
+              <p><i class="pi pi-bell mr-2"></i>Aquí podrás configurar tus preferencias de usuario, notificaciones y seguridad.</p>
+              <div class="mt-3">
+                <button pButton icon="pi pi-save" label="Guardar Cambios" class="p-button-success mr-2"></button>
+                <button pButton icon="pi pi-refresh" label="Restablecer" class="p-button-secondary"></button>
+              </div>
+            </div>
+          </p-card>
+        </div>
+      </div>
+    
+  
+</div>
