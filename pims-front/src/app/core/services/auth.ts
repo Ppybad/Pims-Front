@@ -7,7 +7,7 @@ const AUTH_KEY = 'pims_front_authenticated';
   providedIn: 'root'
 })
 export class Auth {
-  private _authenticated = signal<boolean>(false);
+  public _authenticated = signal<boolean>(false);
 
   constructor() {
     const saved = localStorage.getItem(AUTH_KEY);

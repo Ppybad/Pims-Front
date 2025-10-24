@@ -1,0 +1,22 @@
+<p-card class="buscador-shell">
+  <form [formGroup]="formulario" (ngSubmit)="onBuscar()">
+    <div class="buscador-campos p-grid p-fluid">
+      <ng-container *ngFor="let campo of campos">
+        <div class="campo-item p-col">
+          <label class="p-mb-2">{{ campo.label }}</label>
+          <ng-container [ngSwitch]="campo.tipo">
+            <input *ngSwitchCase="'text'" pInputText [formControlName]="campo.nombre"  class="w-full" />
+            <select *ngSwitchCase="'select'" [formControlName]="campo.nombre" class="w-full p-select">
+              <option *ngFor="let op of campo.opciones" [value]="op.valor">{{ op.label }}</option>
+            </select>
+          </ng-container>
+        </div>
+      </ng-container>
+    </div>
+    <div class="buscador-acciones p-mt-3 p-d-flex p-jc-end">
+      <button pButton type="submit" label="Buscar" icon="pi pi-search" class="p-mr-2"></button>
+      <button pButton type="button" label="Limpiar" icon="pi pi-times" class="p-mr-2" (click)="onLimpiar()"></button>
+      <button *ngIf="mostrarNuevo" pButton type="button" [label]="tituloNuevo" icon="pi pi-user-plus" (click)="onNuevo()"></button>
+    </div>
+  </form>
+</p-card>

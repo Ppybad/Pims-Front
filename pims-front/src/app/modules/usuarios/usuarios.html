@@ -1,3 +1,152 @@
 <div class="usuarios-shell">
-  <h2>Usuarios</h2>
+  <div class="header">
+    <h2>Gestión de Usuarios</h2>
+    <p class="subtitle">Administra y busca usuarios del sistema</p>
+  </div>
+
+  <app-buscador
+    [campos]="camposBuscador"
+    [mostrarNuevo]="true"
+    [tituloNuevo]="'Nuevo Usuario'"
+    (buscar)="buscarUsuarios($event)"
+    (limpiar)="limpiarBuscador()"
+    (nuevo)="nuevoUsuario()"
+  ></app-buscador>
+
+  <!-- Botón temporal para pruebas -->
+  <!--div class="botones-prueba" style="margin: 10px 0;">
+    <button class="btn-nuevo" (click)="cargarDatosPrueba()" style="background: #28a745;">
+      <span class="icono">🧪</span>
+      Datos Prueba
+    </button>
+  </div-->
+
+  <!-- Indicador de carga -->
+  <div *ngIf="cargando" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Cargando usuarios...</p>
+  </div>
+
+  <!-- Tabla de resultados -->
+  <div *ngIf="!cargando" class="tabla-container">
+    <div class="tabla-header">
+      <h3>Resultados de la búsqueda</h3>
+      <div class="resultados-info" *ngIf="resultados.length > 0">
+        <span class="badge">{{ resultados.length }} usuarios encontrados</span>
+      </div>
+    </div>
+
+    <!-- Estado vacío -->
+    <div *ngIf="resultados.length === 0" class="estado-vacio">
+      <div class="icono-vacio">👥</div>
+      <h4>No se encontraron usuarios</h4>
+      <p>Intenta ajustar los criterios de búsqueda</p>
+    </div>
+
+    <!-- Tabla con datos -->
+    <div *ngIf="resultados.length > 0" class="tabla-wrapper">
+      <table class="tabla-moderna">
+        <thead>
+          <tr>
+            <th class="col-numero">#</th>
+            <th class="col-nombre">Nombre Completo</th>
+            <th class="col-usuario">Usuario</th>
+            <th class="col-puesto">Puesto</th>
+            <th class="col-acciones">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let usuario of resultados; let i = index" 
+              class="fila-usuario"
+              [attr.data-index]="i">
+            <td class="col-numero">
+              <span class="numero-fila">{{ (pagina - 1) * 10 + i + 1 }}</span>
+            </td>
+            <td class="col-nombre">
+              <div class="usuario-info">
+                <div class="avatar">{{ obtenerIniciales(usuario.nombreCompleto) }}</div>
+                <div class="nombre-completo">{{ usuario.nombreCompleto || 'Sin nombre' }}</div>
+              </div>
+            </td>
+            <td class="col-usuario">
+              <span class="usuario-badge">{{ usuario.usuario || 'Sin usuario' }}</span>
+            </td>
+            <td class="col-puesto">
+              <span class="puesto-tag" [ngClass]="'puesto-' + (usuario.puesto || 'sin-puesto').toLowerCase()">
+                {{ usuario.puesto || 'Sin puesto' }}
+              </span>
+            </td>
+            <td class="col-acciones">
+              <div class="acciones-grupo">
+                <button class="btn-accion btn-editar" title="Editar usuario" (click)="editarUsuario(usuario)">
+                  <span class="icono">✏️</span>
+                </button>
+                <button class="btn-accion btn-eliminar" title="Eliminar usuario" (click)="eliminarUsuario(usuario)">
+                  <span class="icono">🗑️</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginación mejorada -->
+    <div *ngIf="resultados.length > 0" class="paginacion-container">
+      <div class="paginacion-info">
+        <span>Mostrando {{ (pagina - 1) * 10 + 1 }} - {{ Math.min(pagina * 10, totalRegistros) }} de {{ totalRegistros }} usuarios</span>
+      </div>
+      
+      <div class="paginacion-controles">
+        <button class="btn-paginacion btn-primera" 
+                (click)="irAPagina(1)" 
+                [disabled]="pagina <= 1"
+                title="Primera página">
+          <span class="icono">⏮️</span>
+        </button>
+        
+        <button class="btn-paginacion btn-anterior" 
+                (click)="cambiarPagina(-1)" 
+                [disabled]="pagina <= 1"
+                title="Página anterior">
+          <span class="icono">◀️</span>
+        </button>
+        
+        <div class="paginas-numeradas">
+          <button *ngFor="let p of obtenerPaginasVisibles()" 
+                  class="btn-pagina"
+                  [class.activa]="p === pagina"
+                  (click)="typeof p === 'number' ? irAPagina(p) : null"
+                  [disabled]="p === '...'">
+            {{ p }}
+          </button>
+        </div>
+        
+        <button class="btn-paginacion btn-siguiente" 
+                (click)="cambiarPagina(1)" 
+                [disabled]="pagina >= totalPaginas"
+                title="Página siguiente">
+          <span class="icono">▶️</span>
+        </button>
+        
+        <button class="btn-paginacion btn-ultima" 
+                (click)="irAPagina(totalPaginas)" 
+                [disabled]="pagina >= totalPaginas"
+                title="Última página">
+          <span class="icono">⏭️</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de usuario -->
+  <app-modal-usuario
+    [(visible)]="mostrarModalEditar"
+    [usuarioData]="usuarioSeleccionado"
+    [usuarioId]="usuarioIdSeleccionado"
+    [modo]="modoModal"
+    (usuarioActualizado)="onUsuarioActualizado($event)"
+    (usuarioCreado)="onUsuarioCreado($event)"
+    (cerrarModal)="onCerrarModal()">
+  </app-modal-usuario>
 </div>

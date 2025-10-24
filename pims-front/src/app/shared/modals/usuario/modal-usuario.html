@@ -1,0 +1,298 @@
+<p-dialog 
+  [header]="tituloModal" 
+  [(visible)]="visible" 
+  [modal]="true" 
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="modal-editar-usuario"
+  [style]="{width: '600px', maxHeight: '90vh'}"
+  (onHide)="onCerrar()">
+
+  <form [formGroup]="formularioUsuario" (ngSubmit)="onActualizar()">
+    
+    <!-- Información Personal -->
+    <div class="seccion-formulario">
+      <h3 class="titulo-seccion">Información Personal</h3>
+      
+      <div class="fila-campos">
+        <div class="campo">
+          <label for="nombres">Nombre(s)</label>
+          <input 
+            id="nombres"
+            type="text" 
+            pInputText 
+            formControlName="nombres"
+            [class.ng-invalid]="mostrarError('nombres')"
+            placeholder="Ingresa el nombre">
+          <small class="error-message" *ngIf="mostrarError('nombres')">
+            {{ obtenerMensajeError('nombres') }}
+          </small>
+        </div>
+        
+        <div class="campo">
+          <label for="apellidoPaterno">Apellido Paterno</label>
+          <input 
+            id="apellidoPaterno"
+            type="text" 
+            pInputText 
+            formControlName="apellidoPaterno"
+            [class.ng-invalid]="mostrarError('apellidoPaterno')"
+            placeholder="Apellido paterno">
+          <small class="error-message" *ngIf="mostrarError('apellidoPaterno')">
+            {{ obtenerMensajeError('apellidoPaterno') }}
+          </small>
+        </div>
+        
+        <div class="campo">
+          <label for="apellidoMaterno">Apellido Materno</label>
+          <input 
+            id="apellidoMaterno"
+            type="text" 
+            pInputText 
+            formControlName="apellidoMaterno"
+            [class.ng-invalid]="mostrarError('apellidoMaterno')"
+            placeholder="Apellido materno">
+          <small class="error-message" *ngIf="mostrarError('apellidoMaterno')">
+            {{ obtenerMensajeError('apellidoMaterno') }}
+          </small>
+        </div>
+      </div>
+
+      <div class="fila-campos">
+        <div class="campo">
+          <label for="fechaNacimiento">Fecha de nacimiento</label>
+          <input 
+            id="fechaNacimiento"
+            type="date"
+            formControlName="fechaNacimiento"
+            [class.ng-invalid]="mostrarError('fechaNacimiento')">
+          <small class="error-message" *ngIf="mostrarError('fechaNacimiento')">
+            {{ obtenerMensajeError('fechaNacimiento') }}
+          </small>
+        </div>
+        
+        <div class="campo">
+          <label for="genero">Género</label>
+          <select 
+            id="genero"
+            formControlName="genero"
+            [class.ng-invalid]="mostrarError('genero')">
+            <option value="">Selecciona género</option>
+            <option *ngFor="let opcion of opcionesGenero" [value]="opcion.value">
+              {{ opcion.label }}
+            </option>
+          </select>
+          <small class="error-message" *ngIf="mostrarError('genero')">
+            {{ obtenerMensajeError('genero') }}
+          </small>
+        </div>
+      </div>
+
+      <div class="fila-campos">
+        <div class="campo">
+          <label for="celular">Celular</label>
+          <input 
+            id="celular"
+            type="tel" 
+            pInputText 
+            formControlName="celular"
+            [class.ng-invalid]="mostrarError('celular')"
+            placeholder="10 dígitos">
+          <small class="error-message" *ngIf="mostrarError('celular')">
+            {{ obtenerMensajeError('celular') }}
+          </small>
+        </div>
+        
+        <div class="campo">
+          <label for="telefono">Teléfono</label>
+          <input 
+            id="telefono"
+            type="tel" 
+            pInputText 
+            formControlName="telefono"
+            [class.ng-invalid]="mostrarError('telefono')"
+            placeholder="10 dígitos">
+          <small class="error-message" *ngIf="mostrarError('telefono')">
+            {{ obtenerMensajeError('telefono') }}
+          </small>
+        </div>
+      </div>
+
+      <div class="fila-campos">
+        <div class="campo campo-completo">
+          <label for="correoElectronico">Correo Electrónico</label>
+          <input 
+            id="correoElectronico"
+            type="email" 
+            pInputText 
+            formControlName="correoElectronico"
+            [class.ng-invalid]="mostrarError('correoElectronico')"
+            placeholder="correo@ejemplo.com">
+          <small class="error-message" *ngIf="mostrarError('correoElectronico')">
+            {{ obtenerMensajeError('correoElectronico') }}
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Información de la cuenta -->
+    <div class="seccion-formulario">
+      <h3 class="titulo-seccion">Información de la cuenta</h3>
+      
+      <div class="fila-campos">
+        <div class="campo">
+          <label for="usuario">Usuario</label>
+          <input 
+            id="usuario"
+            type="text" 
+            pInputText 
+            formControlName="usuario"
+            [class.ng-invalid]="mostrarError('usuario')"
+            placeholder="Nombre de usuario">
+          <small class="error-message" *ngIf="mostrarError('usuario')">
+            {{ obtenerMensajeError('usuario') }}
+          </small>
+        </div>
+        
+        <div class="campo">
+          <label for="puesto">Puesto</label>
+          <div class="campo-con-spinner">
+            <select 
+              id="puesto"
+              formControlName="puesto"
+              [class.ng-invalid]="mostrarError('puesto')"
+              [disabled]="cargandoPuestos">              
+              <option *ngFor="let opcion of opcionesPuesto" [value]="opcion.value">
+                {{ opcion.label }}
+              </option>
+            </select>
+            <p-progressSpinner 
+              *ngIf="cargandoPuestos" 
+              styleClass="spinner-pequeno"
+              strokeWidth="4"
+              [style]="{width: '20px', height: '20px'}">
+            </p-progressSpinner>
+          </div>
+          <small class="error-message" *ngIf="mostrarError('puesto')">
+            {{ obtenerMensajeError('puesto') }}
+          </small>
+        </div>
+      </div>
+
+      <div class="fila-campos">
+        <div class="campo">
+          <label for="contrasena">Contraseña{{ esCrear ? ' *' : '' }}</label>
+          <div class="campo-contrasena">
+            <input 
+              id="contrasena"
+              [type]="mostrarContrasena ? 'text' : 'password'"
+              pInputText 
+              formControlName="contrasena"
+              [class.ng-invalid]="mostrarError('contrasena')"
+              [placeholder]="esCrear ? 'Ingresa la contraseña' : 'Nueva contraseña (opcional)'">
+            <button 
+              type="button"
+              class="btn-toggle-password"
+              (click)="toggleMostrarContrasena()">
+              <i [class]="mostrarContrasena ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
+            </button>
+          </div>
+          <small class="error-message" *ngIf="mostrarError('contrasena')">
+            {{ obtenerMensajeError('contrasena') }}
+          </small>
+        </div>
+        
+        <div class="campo">
+          <label for="habilitado">Habilitado</label>
+          <div class="campo-checkbox">
+            <p-checkbox 
+              id="habilitado"
+              formControlName="habilitado"
+              [binary]="true">
+            </p-checkbox>
+            <span class="checkbox-label">Usuario activo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fila-campos">
+        <div class="campo">
+          <label for="ruta">Ruta</label>
+          <div class="campo-con-spinner">
+            <select 
+              id="ruta"
+              formControlName="ruta"
+              [class.ng-invalid]="mostrarError('ruta')"
+              [disabled]="cargandoRutas">
+              <option *ngFor="let opcion of opcionesRuta" [value]="opcion.value">
+                {{ opcion.label }}
+              </option>
+            </select>
+            <p-progressSpinner 
+              *ngIf="cargandoRutas" 
+              styleClass="spinner-pequeno"
+              strokeWidth="4"
+              [style]="{width: '20px', height: '20px'}">
+            </p-progressSpinner>
+          </div>
+          <small class="error-message" *ngIf="mostrarError('ruta')">
+            {{ obtenerMensajeError('ruta') }}
+          </small>
+        </div>
+      </div>
+    </div>
+
+  </form>
+
+  <!-- Botones del modal -->
+  <ng-template pTemplate="footer">
+    <div class="botones-modal">
+      <button 
+        type="button" 
+        pButton 
+        label="Cerrar" 
+        class="p-button-secondary"
+        (click)="onCerrar()">
+      </button>
+      <button 
+        type="button" 
+        pButton 
+        [label]="cargandoDatos ? 'Cargando...' : textoBoton" 
+        class="p-button-primary"
+        [disabled]="cargandoDatos"
+        (click)="onActualizar()">
+      </button>
+    </div>
+  </ng-template>
+
+</p-dialog>
+
+<style>
+  .error-message {
+    color: #e74c3c;
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+  }
+
+  .campo-con-spinner {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .campo-con-spinner select {
+    flex: 1;
+  }
+
+  .campo-con-spinner p-progressSpinner {
+    position: absolute;
+    right: 10px;
+    z-index: 10;
+  }
+
+  .spinner-pequeno {
+    width: 20px !important;
+    height: 20px !important;
+  }
+</style>

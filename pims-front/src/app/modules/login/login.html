@@ -22,9 +22,7 @@
       </div>
     </form>
     <p-message *ngIf="error" severity="error" [closable]="true">
-      <ng-template pTemplate="content">
-        <span>{{ error }}</span>
-      </ng-template>
+      <span>{{ error }}</span>
     </p-message>
   </p-card>
 </div>
