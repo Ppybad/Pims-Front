@@ -10,6 +10,7 @@ export interface CampoBusqueda {
   label: string;
   tipo: 'text' | 'select';
   opciones?: { valor: any; label: string }[];
+  valorPorDefecto?: any; // Valor por defecto para el campo
 }
 
 @Component({
@@ -42,7 +43,8 @@ export class BuscadorComponent {
   
   ngOnInit() {
     this.campos.forEach(campo => {
-      this.formulario.addControl(campo.nombre, this.fb.control(''));
+      const valorInicial = campo.valorPorDefecto !== undefined ? campo.valorPorDefecto : '';
+      this.formulario.addControl(campo.nombre, this.fb.control(valorInicial));
     });
   }
   
@@ -51,7 +53,12 @@ export class BuscadorComponent {
   }
   
   onLimpiar() {
-    this.formulario.reset();
+    // Resetear a valores por defecto en lugar de valores vacíos
+    const valoresPorDefecto: any = {};
+    this.campos.forEach(campo => {
+      valoresPorDefecto[campo.nombre] = campo.valorPorDefecto !== undefined ? campo.valorPorDefecto : '';
+    });
+    this.formulario.reset(valoresPorDefecto);
     this.limpiar.emit();
   }
   

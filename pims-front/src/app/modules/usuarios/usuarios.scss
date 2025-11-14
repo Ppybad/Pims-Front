@@ -175,6 +175,31 @@
               background-color: #fafbfc;
             }
 
+            // Estilos para usuarios inhabilitados
+            &.usuario-inhabilitado {
+              background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+              border-left: 4px solid #e17055;
+
+              &:nth-child(even) {
+                background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+              }
+
+              &:hover {
+                background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(225, 112, 85, 0.3);
+              }
+
+              .nombre-completo {
+                color: #d63031 !important;
+                font-weight: 600;
+              }
+
+              .usuario-badge {
+                background: linear-gradient(135deg, #e17055 0%, #d63031 100%) !important;
+              }
+            }
+
             td {
               padding: 1rem 1.5rem;
               vertical-align: middle;
@@ -259,6 +284,29 @@
                   &.puesto-sin-puesto {
                     background: linear-gradient(135deg, #ddd 0%, #bbb 100%);
                     color: #666;
+                  }
+                }
+              }
+
+              &.col-estado {
+                width: 120px;
+                
+                .estado-badge {
+                  padding: 0.4rem 0.8rem;
+                  border-radius: 20px;
+                  font-size: 0.85rem;
+                  font-weight: 500;
+                  display: inline-block;
+                  text-align: center;
+
+                  &.estado-activo {
+                    background: linear-gradient(135deg, #00b894 0%, #00a085 100%);
+                    color: white;
+                  }
+
+                  &.estado-inactivo {
+                    background: linear-gradient(135deg, #e17055 0%, #d63031 100%);
+                    color: white;
                   }
                 }
               }

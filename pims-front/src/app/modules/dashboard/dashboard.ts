@@ -11,6 +11,10 @@ import { CardModule } from 'primeng/card';
 import { ChartModule } from 'primeng/chart';
 import { TableModule } from 'primeng/table';
 import { PanelMenuModule } from 'primeng/panelmenu';
+// utils
+import { httpPost } from '../../core/utils/http-utils';
+//sweetalert2
+declare const Swal: any;
 
 @Component({
   selector: 'app-dashboard',
@@ -28,6 +32,7 @@ export class Dashboard {
   chartOptions: any;
   transactions: any[];
   walletData: any[];
+  error = '';
 
   constructor(private auth: Auth, private router: Router) {
     this.initChartData();
@@ -84,7 +89,28 @@ export class Dashboard {
     this.activeItem = section;
   }
 
+  async validarDatos() {
+     const result = await httpPost(
+      '/PIMS/Cliente',
+      { bnd: 46 },
+      undefined, // headers por defecto
+      true // useFormData = true para application/x-www-form-urlencoded
+    );
+
+     if (result.success && result.data?.success === true) {
+      // Manejar login exitoso
+      console.log(result.data);
+      
+  }else{
+    console.log(2);
+    this.error = 'Error en el servidor';
+    if (typeof Swal !== 'undefined') Swal.fire('Error en el servidor', '', 'error');
+  }
+  return { success: false, data: result.data };
+  }
+
   initChartData() {
+    this.validarDatos();
     const documentStyle = getComputedStyle(document.documentElement);
     const textColor = documentStyle.getPropertyValue('--text-color') || '#495057';
     const textColorSecondary = documentStyle.getPropertyValue('--text-color-secondary') || '#6c757d';

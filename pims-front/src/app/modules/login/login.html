@@ -1,28 +1,17 @@
 <div class="login-shell">
-  <p-card styleClass="login-card">
-    <ng-template pTemplate="header">
-      <h2 class="text-center">Login</h2>
-    </ng-template>
-    <form (submit)="onSubmit($event)">
-      <div class="p-fluid p-formgrid p-grid">
-        <div class="p-field p-col-12 mb-3">
-          <label for="username" class="mb-2 block">Usuario</label>
-          <span class="p-input-icon-left w-full">
-            <i class="pi pi-user"></i>
-            <input id="username" type="text" pInputText [(ngModel)]="username" name="username" class="w-full" />
-          </span>
-        </div>
-        <div class="p-field p-col-12 mb-3">
-          <label for="password" class="mb-2 block">Contraseña</label>
-          <p-password id="password" [(ngModel)]="password" name="password" [toggleMask]="true" [feedback]="false" styleClass="w-full"></p-password>
-        </div>
-        <div class="p-field p-col-12 actions mt-4">
-          <p-button type="submit" label="Entrar" icon="pi pi-sign-in" styleClass="w-full"></p-button>
-        </div>
-      </div>
-    </form>
-    <p-message *ngIf="error" severity="error" [closable]="true">
-      <span>{{ error }}</span>
-    </p-message>
-  </p-card>
+  <form (submit)="onSubmit($event)" class="login-card">
+    <h2>Login</h2>
+    <label>
+      Usuario
+      <input type="text" [(ngModel)]="username" name="username" />
+    </label>
+    <label>
+      Contraseña
+      <input type="password" [(ngModel)]="password" name="password" />
+    </label>
+    <div class="actions">
+      <button type="submit">Entrar</button>
+    </div>
+    <p class="error" *ngIf="error">{{ error }}</p>
+  </form>
 </div>

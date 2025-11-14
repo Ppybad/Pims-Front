@@ -34,7 +34,10 @@ export async function httpRequest<T = any>(options: HttpRequestOptions): Promise
       : base.replace(/\/$/, '') + (options.endpoint.startsWith('/') ? options.endpoint : '/' + options.endpoint);
 
     // Configurar headers por defecto
-    const defaultHeaders: Record<string, string> = {};
+    const defaultHeaders: Record<string, string> = {
+      'X-Requested-With': 'XMLHttpRequest', // ✅ CRÍTICO: Header requerido por el backend
+      'Connection': 'keep-alive' // ✅ CRÍTICO: Coincidir con JSP
+    };
     
     // Preparar el body según el tipo
     let requestBody: string | FormData | undefined;
@@ -62,7 +65,8 @@ export async function httpRequest<T = any>(options: HttpRequestOptions): Promise
     const response = await fetch(fullUrl, {
       method: options.method || 'GET',
       headers: finalHeaders,
-      body: requestBody
+      body: requestBody,
+      credentials: 'include' // ✅ CRÍTICO: Incluir cookies de sesión
     });
 
     // Verificar si la respuesta es exitosa

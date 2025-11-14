@@ -1,10 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { BuscadorComponent, CampoBusqueda } from '../../shared/buscador/buscador';
 import { BuscadorBaseService, ConfiguracionBuscador, EstadoBuscador } from '../../core/services/buscador-base.service';
 import { ModalUsuarioComponent, Usuario } from '../../shared/modals/usuario/modal-usuario';
-import { httpGet } from '../../core/utils/http-utils';
+import { httpGet, httpPost } from '../../core/utils/http-utils';
 
 @Component({
   selector: 'app-usuarios',
@@ -55,20 +54,19 @@ export class Usuarios implements OnInit {
   usuarioIdSeleccionado: number | null = null;
   modoModal: 'crear' | 'editar' = 'editar';
 
+  // Referencia al componente buscador
+  @ViewChild(BuscadorComponent) buscadorComponent!: BuscadorComponent;
+
   constructor(
-    private buscadorService: BuscadorBaseService,
-    private http: HttpClient
+    private buscadorService: BuscadorBaseService
   ) {}
 
   ngOnInit(): void {
-    console.log('🚀 Componente Usuarios inicializado - ngOnInit ejecutado');
     this.cargarPuestos();
   }
 
   async cargarPuestos(): Promise<void> {
     try {
-      console.log('📋 Cargando puestos desde /PIMS/Usuario?bnd=13...');
-      
       // 🔥 PETICIÓN HTTP REAL usando httpGet reutilizable
       const response = await httpGet<any>('/PIMS/Usuario?bnd=13');
       
@@ -86,9 +84,7 @@ export class Usuarios implements OnInit {
           }))
         ];
         
-        console.log('✅ Puestos cargados exitosamente:', this.opcionesPuestos);
       } else {
-        console.warn('⚠️ Respuesta sin datos válidos:', response);
         throw new Error(response.message || 'No se pudieron cargar los puestos');
       }
 
@@ -96,6 +92,11 @@ export class Usuarios implements OnInit {
       const campoPuesto = this.camposBuscador.find(campo => campo.nombre === 'puesto');
       if (campoPuesto) {
         campoPuesto.opciones = this.opcionesPuestos;
+      }
+
+      // Establecer la primera opción como seleccionada por defecto en el formulario del buscador
+      if (this.buscadorComponent && this.buscadorComponent.formulario) {
+        this.buscadorComponent.formulario.patchValue({ puesto: '0' });
       }
       
     } catch (error) {
@@ -114,6 +115,11 @@ export class Usuarios implements OnInit {
       if (campoPuesto) {
         campoPuesto.opciones = this.opcionesPuestos;
       }
+
+      // Establecer la primera opción como seleccionada por defecto en el formulario del buscador
+      if (this.buscadorComponent && this.buscadorComponent.formulario) {
+        this.buscadorComponent.formulario.patchValue({ puesto: '0' });
+      }
     }
   }
 
@@ -125,18 +131,12 @@ export class Usuarios implements OnInit {
   get totalRegistros() { return this.estado.totalRegistros || 0; }
 
   async buscarUsuarios(filtros: any) {
-    console.log('🔍 Iniciando búsqueda con filtros:', filtros);
-    console.log('📊 Estado antes de la búsqueda:', this.estado);
     
     const resultado = await this.buscadorService.ejecutarBusqueda(
       this.configuracionBuscador,
       this.estado,
       filtros
     );
-
-    console.log('✅ Resultado de la búsqueda:', resultado);
-    console.log('📊 Estado después de la búsqueda:', this.estado);
-    console.log('📋 Resultados procesados:', this.estado.resultados);
 
     if (!resultado.success) {
       this.mostrarError(resultado.error || 'Error al buscar usuarios');
@@ -145,6 +145,17 @@ export class Usuarios implements OnInit {
 
   async limpiarBuscador() {
     this.buscadorService.limpiarResultados(this.estado);
+    
+    // Limpiar el formulario del buscador con valores por defecto
+    if (this.buscadorComponent && this.buscadorComponent.formulario) {
+      // Resetear con valores vacíos en lugar de null
+      this.buscadorComponent.formulario.patchValue({
+        nombre: '',
+        apaterno: '',
+        amaterno: '',
+        puesto: '0' // Restablecer el combo a la opción por defecto
+      });
+    }
   }
 
   async cambiarPagina(delta: number) {
@@ -190,26 +201,81 @@ export class Usuarios implements OnInit {
   }
 
   // Métodos para manejar el modal
-  onUsuarioActualizado(usuarioActualizado: Usuario) {
-    console.log('Usuario actualizado:', usuarioActualizado);
+ async onUsuarioActualizado(usuarioActualizado: Usuario) {
     
+                const body = {
+          id: this.usuarioIdSeleccionado,
+          nombre: usuarioActualizado.nombres,
+          apaterno: usuarioActualizado.apellidoPaterno,
+          amaterno: usuarioActualizado.apellidoMaterno,
+          username: usuarioActualizado.usuario,
+          password: usuarioActualizado.contrasena,
+          activo: usuarioActualizado.habilitado,
+          fecha_nac: usuarioActualizado.fechaNacimiento,
+          sexo: usuarioActualizado.genero,
+          telefono: usuarioActualizado.telefono,
+          tel_cel: usuarioActualizado.telefono,
+          email: usuarioActualizado.correoElectronico,
+          puesto: usuarioActualizado.puesto,
+          ruta: usuarioActualizado.ruta
+        };
+    
+         const response = await httpPost('/PIMS/Usuario?bnd=17',body,undefined, // headers por defecto
+        true // useFormData = true para application/x-www-form-urlencoded
+        );
+        if (response.success) {
+          console.log('✅ Datos del usuario cargados exitosamente:', response.data);
+          //this.usuarioSeleccionado = response.data;
+        } else {
+          console.error('❌ Error al cargar datos del usuario:', response.error);
+          this.mostrarError(response.error || 'Error al cargar datos del usuario');
+        }
     // Aquí implementarías la llamada al backend para guardar los cambios
     // Por ahora solo mostramos un mensaje
     console.log('Datos listos para enviar al backend:', usuarioActualizado);
     
     // Después de guardar exitosamente, podrías refrescar la búsqueda
-    // this.buscarUsuarios(this.estado.filtrosActuales);
+    this.buscarUsuarios(this.estado.filtrosActuales);
   }
 
-  onUsuarioCreado(nuevoUsuario: Usuario) {
-    console.log('Usuario creado:', nuevoUsuario);
+  async onUsuarioCreado(nuevoUsuario: Usuario) {
     
-    // Aquí implementarías la llamada al backend para crear el usuario
-    // Por ahora solo mostramos un mensaje
-    console.log('Datos del nuevo usuario listos para enviar al backend:', nuevoUsuario);
-    
+     const body = {
+      nombre: nuevoUsuario.nombres,
+      apaterno: nuevoUsuario.apellidoPaterno,
+      amaterno: nuevoUsuario.apellidoMaterno,
+      username: nuevoUsuario.usuario,
+      password: nuevoUsuario.contrasena,
+      habilitado: "",
+      fecha_nac: nuevoUsuario.fechaNacimiento,
+      sexo: nuevoUsuario.genero,
+      telefono: nuevoUsuario.telefono,
+      tel_cel: nuevoUsuario.telefono,
+      email: nuevoUsuario.correoElectronico,
+      calle: "",
+      no_ext: "",
+      no_int: "",
+      estado: "",
+      del_mun: "",
+      colonia: "",
+      codpost: "",
+      pnt_atn: "",
+      pnt_cnt: "",
+      puesto: nuevoUsuario.puesto,
+      ruta: nuevoUsuario.ruta
+     };
+        
+         const response = await httpPost('/PIMS/Usuario?bnd=14',body,undefined, // headers por defecto
+        true // useFormData = true para application/x-www-form-urlencoded
+        );
+        if (response.success) {
+          this.usuarioSeleccionado = response.data;
+        } else {
+          console.error('❌ Error al cargar datos del usuario:', response.error);
+          this.mostrarError(response.error || 'Error al cargar datos del usuario');
+        }        
     // Después de crear exitosamente, podrías refrescar la búsqueda
-    // this.buscarUsuarios(this.estado.filtrosActuales);
+    this.buscarUsuarios(this.estado.filtrosActuales);
   }
 
   onCerrarModal() {
@@ -247,49 +313,43 @@ export class Usuarios implements OnInit {
    * Procesa la respuesta específica de usuarios
    */
   private procesarUsuarios(data: any): any[] {
-    console.log('🔄 Procesando datos del backend:', data);
-    console.log('🔍 Tipo de datos:', typeof data);
-    console.log('📝 Claves disponibles:', Object.keys(data || {}));
     
     // Estructura real del backend: data.records
     if (data.records && Array.isArray(data.records)) {
-      console.log('✅ Encontrados usuarios en data.records:', data.records.length);
       const procesados = data.records.map((usuario: any) => ({
         nombreCompleto: `${usuario.nombreCompleto || ''}`.trim() || 
                        `${usuario.nombre || ''} ${usuario.apaterno || ''} ${usuario.amaterno || ''}`.trim(),
         usuario: usuario.usuario || usuario.username || '',
         puesto: usuario.puesto || usuario.rol || '',
-        idUsuario: usuario.idUsuario || ''
+        idUsuario: usuario.idUsuario || '',
+        habilitado: usuario.habilitado === 'true' || usuario.habilitado === true
       }));
-      console.log('📋 Usuarios procesados desde records:', procesados);
       return procesados;
     }
     
     // Fallback: data.usuarios
     if (data.usuarios && Array.isArray(data.usuarios)) {
-      console.log('✅ Encontrados usuarios en data.usuarios:', data.usuarios.length);
       const procesados = data.usuarios.map((usuario: any) => ({
         nombreCompleto: `${usuario.nombreCompleto || ''}`.trim() || 
                        `${usuario.nombre || ''} ${usuario.apaterno || ''} ${usuario.amaterno || ''}`.trim(),
         usuario: usuario.usuario || usuario.username || '',
         puesto: usuario.puesto || usuario.rol || '',
-        idUsuario: usuario.idUsuario || ''
+        idUsuario: usuario.idUsuario || '',
+        habilitado: usuario.habilitado === 'true' || usuario.habilitado === true
       }));
-      console.log('📋 Usuarios procesados desde usuarios:', procesados);
       return procesados;
     }
     
     // Fallback: Array directo
     if (Array.isArray(data)) {
-      console.log('✅ Data es un array directo:', data.length);
       const procesados = data.map((usuario: any) => ({
         nombreCompleto: `${usuario.nombreCompleto || ''}`.trim() || 
                        `${usuario.nombre || ''} ${usuario.apaterno || ''} ${usuario.amaterno || ''}`.trim(),
         usuario: usuario.usuario || usuario.username || '',
         puesto: usuario.puesto || usuario.rol || '',
-        idUsuario: usuario.idUsuario || ''
+        idUsuario: usuario.idUsuario || '',
+        habilitado: usuario.habilitado === 'true' || usuario.habilitado === true
       }));
-      console.log('📋 Usuarios procesados (array directo):', procesados);
       return procesados;
     }
 

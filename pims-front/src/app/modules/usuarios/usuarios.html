@@ -52,12 +52,14 @@
             <th class="col-nombre">Nombre Completo</th>
             <th class="col-usuario">Usuario</th>
             <th class="col-puesto">Puesto</th>
+            <th class="col-estado">Estado</th>
             <th class="col-acciones">Acciones</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let usuario of resultados; let i = index" 
               class="fila-usuario"
+              [ngClass]="{'usuario-inhabilitado': !usuario.habilitado}"
               [attr.data-index]="i">
             <td class="col-numero">
               <span class="numero-fila">{{ (pagina - 1) * 10 + i + 1 }}</span>
@@ -76,13 +78,15 @@
                 {{ usuario.puesto || 'Sin puesto' }}
               </span>
             </td>
+            <td class="col-estado">
+              <span class="estado-badge" [ngClass]="usuario.habilitado ? 'estado-activo' : 'estado-inactivo'">
+                {{ usuario.habilitado ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
             <td class="col-acciones">
               <div class="acciones-grupo">
                 <button class="btn-accion btn-editar" title="Editar usuario" (click)="editarUsuario(usuario)">
                   <span class="icono">✏️</span>
-                </button>
-                <button class="btn-accion btn-eliminar" title="Eliminar usuario" (click)="eliminarUsuario(usuario)">
-                  <span class="icono">🗑️</span>
                 </button>
               </div>
             </td>

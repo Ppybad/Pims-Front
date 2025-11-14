@@ -1,4 +1,146 @@
 <div class="clientes-shell">
-  <h2>Clientes</h2>
-  <!-- Aquí podrás personalizar la ventana de clientes -->
+  <div class="header">
+    <h2>Gestión de Clientes</h2>
+    <p class="subtitle">Administra y busca clientes del sistema</p>
+  </div>
+
+  <app-buscador
+    [campos]="camposBuscador"
+    [mostrarNuevo]="true"
+    [tituloNuevo]="'Nuevo Cliente'"
+    (buscar)="buscarClientes($event)"
+    (limpiar)="limpiarBuscador()"
+    (nuevo)="nuevoCliente()"
+  ></app-buscador>
+
+  <!-- Indicador de carga -->
+  <div *ngIf="cargando" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Cargando clientes...</p>
+  </div>
+
+  <!-- Tabla de resultados -->
+  <div *ngIf="!cargando" class="tabla-container">
+    <div class="tabla-header">
+      <h3>Resultados de la búsqueda</h3>
+      <div class="resultados-info" *ngIf="clientes.length > 0">
+        <span class="badge">{{ clientes.length }} clientes encontrados</span>
+      </div>
+    </div>
+
+    <!-- Estado vacío -->
+    <div *ngIf="clientes.length === 0" class="estado-vacio">
+      <div class="icono-vacio">👥</div>
+      <h4>No se encontraron clientes</h4>
+      <p>Intenta ajustar los criterios de búsqueda</p>
+    </div>
+
+    <!-- Tabla con datos -->
+    <div *ngIf="clientes.length > 0" class="tabla-wrapper">
+      <table class="tabla-moderna">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Folio</th>
+            <th>Nombre Completo</th>
+            <th>Fecha Alta</th>
+            <th>Tipo Persona</th>
+            <th>Estatus</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cliente of clientes; let i = index" 
+              class="fila-cliente"
+              [ngClass]="{'cliente-inactivo': cliente.Estatus !== 'Activo'}"
+              [attr.data-index]="i">
+            <td class="col-numero">
+              <span class="numero-fila">{{ (pagina - 1) * registrosPorPagina + i + 1 }}</span>
+            </td>
+            <td class="col-folio">
+              <span class="folio-badge">{{ cliente.idPaciente }}</span>
+            </td>
+            <td class="col-nombre">
+              <div class="cliente-info">
+                <div class="avatar">{{ obtenerIniciales(cliente.nombreCompleto) }}</div>
+                <div class="nombre-completo">{{ cliente.nombreCompleto || 'Sin nombre' }}</div>
+              </div>
+            </td>
+            <td class="col-fecha">
+              <span class="fecha-badge">{{ cliente.fecha_reg || 'Sin fecha' }}</span>
+            </td>
+            <td class="col-tipo">
+              <span class="tipo-tag" [ngClass]="'tipo-' + (cliente.TipoPX || 'sin-tipo').toLowerCase()">
+                {{ cliente.TipoPX || 'Sin tipo' }}
+              </span>
+            </td>
+            <td class="col-estado">
+              <span class="estado-badge" [ngClass]="cliente.Estatus === 'Activo' ? 'estado-activo' : 'estado-inactivo'">
+                {{ cliente.Estatus || 'Sin estado' }}
+              </span>
+            </td>
+            <td class="col-acciones">
+              <div class="acciones-grupo">
+                <button class="btn-accion btn-ver" title="Ver cliente" (click)="verCliente(cliente)">
+                  <span class="icono">👁️</span>
+                </button>
+                <button class="btn-accion btn-editar" title="Editar cliente" (click)="editarCliente(cliente)">
+                  <span class="icono">✏️</span>
+                </button>
+                <button class="btn-accion btn-eliminar" title="Eliminar cliente" (click)="eliminarCliente(cliente)">
+                  <span class="icono">🗑️</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginación mejorada -->
+    <div *ngIf="clientes.length > 0" class="paginacion-container">
+      <div class="paginacion-info">
+        <span>Mostrando {{ (pagina - 1) * registrosPorPagina + 1 }} - {{ Math.min(pagina * registrosPorPagina, totalRegistros) }} de {{ totalRegistros }} clientes</span>
+      </div>
+      
+      <div class="paginacion-controles">
+        <button class="btn-paginacion btn-primera" 
+                (click)="cambiarPagina(1)" 
+                [disabled]="pagina <= 1"
+                title="Primera página">
+          <span class="icono">⏮️</span>
+        </button>
+        
+        <button class="btn-paginacion btn-anterior" 
+                (click)="cambiarPagina(pagina - 1)" 
+                [disabled]="pagina <= 1"
+                title="Página anterior">
+          <span class="icono">◀️</span>
+        </button>
+        
+        <div class="paginas-numeradas">
+          <button *ngFor="let p of paginasVisibles" 
+                  class="btn-pagina"
+                  [class.activa]="p === pagina"
+                  (click)="cambiarPagina(p)">
+            {{ p }}
+          </button>
+        </div>
+        
+        <button class="btn-paginacion btn-siguiente" 
+                (click)="cambiarPagina(pagina + 1)" 
+                [disabled]="pagina >= totalPaginas"
+                title="Página siguiente">
+          <span class="icono">▶️</span>
+        </button>
+        
+        <button class="btn-paginacion btn-ultima" 
+                (click)="cambiarPagina(totalPaginas)" 
+                [disabled]="pagina >= totalPaginas"
+                title="Última página">
+          <span class="icono">⏭️</span>
+        </button>
+      </div>
+    </div>
+  </div>
 </div>
