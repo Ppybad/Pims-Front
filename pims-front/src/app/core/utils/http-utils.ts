@@ -7,6 +7,7 @@ export interface HttpRequestOptions {
   body?: any;
   useFormData?: boolean; // Para enviar como application/x-www-form-urlencoded
   parseResponse?: boolean; // Si debe parsear la respuesta como JSON
+  responseEncoding?: string; // Charset esperado del backend (p.ej. 'ISO-8859-15')
 }
 
 export interface HttpResponse<T = any> {
@@ -36,7 +37,10 @@ export async function httpRequest<T = any>(options: HttpRequestOptions): Promise
     // Configurar headers por defecto
     const defaultHeaders: Record<string, string> = {
       'X-Requested-With': 'XMLHttpRequest', // ✅ CRÍTICO: Header requerido por el backend
-      'Connection': 'keep-alive' // ✅ CRÍTICO: Coincidir con JSP
+      'Connection': 'keep-alive', // ✅ Coincidir con JSP
+      'Accept': 'application/json, text/plain, */*',
+      // Preferimos UTF-8 en el request para que el backend decodifique correctamente caracteres acentuados
+      'Accept-Charset': 'UTF-8'
     };
     
     // Preparar el body según el tipo
@@ -45,7 +49,8 @@ export async function httpRequest<T = any>(options: HttpRequestOptions): Promise
     if (options.body) {
       if (options.useFormData) {
         // Para application/x-www-form-urlencoded
-        defaultHeaders['Content-Type'] = 'application/x-www-form-urlencoded';
+        // Usar UTF-8 para enviar parámetros (coincide con jQuery AJAX por defecto)
+        defaultHeaders['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8';
         if (options.body instanceof URLSearchParams) {
           requestBody = options.body.toString();
         } else {
@@ -53,7 +58,7 @@ export async function httpRequest<T = any>(options: HttpRequestOptions): Promise
         }
       } else {
         // Para JSON
-        defaultHeaders['Content-Type'] = 'application/json';
+        defaultHeaders['Content-Type'] = 'application/json; charset=UTF-8';
         requestBody = typeof options.body === 'string' ? options.body : JSON.stringify(options.body);
       }
     }
@@ -78,8 +83,22 @@ export async function httpRequest<T = any>(options: HttpRequestOptions): Promise
       };
     }
 
-    // Obtener el texto de la respuesta
-    const responseText = await response.text();
+    // Obtener el texto de la respuesta usando el charset correcto
+    const buffer = await response.arrayBuffer();
+    // Intentar detectar charset desde cabeceras; si no viene, usar el configurado o ISO-8859-15
+    const contentType = response.headers.get('Content-Type') || '';
+    const headerCharsetMatch = contentType.match(/charset=([^;]+)/i);
+    // Preferir UTF-8 por defecto para la respuesta, permitir override via options.responseEncoding
+    const charset = (headerCharsetMatch && headerCharsetMatch[1]) || options.responseEncoding || 'UTF-8';
+    let responseText = '';
+    try {
+      const decoder = new TextDecoder(charset);
+      responseText = decoder.decode(buffer);
+    } catch (e) {
+      // Fallback a UTF-8 si el navegador no soporta el charset indicado
+      const decoder = new TextDecoder('utf-8');
+      responseText = decoder.decode(buffer);
+    }
     
     // Parsear la respuesta si se solicita (por defecto true)
     let parsedData: any;

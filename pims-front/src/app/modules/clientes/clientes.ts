@@ -5,14 +5,16 @@ import { ClientesService, Cliente } from '../../core/services/clientes.service';
 import { BuscadorBaseService, ConfiguracionBuscador, EstadoBuscador } from '../../core/services/buscador-base.service';
 import { BusquedaClientesRequest } from '../../core/interfaces/clientes-busqueda.interface';
 import { CombosService, OpcionCombo } from '../../core/services/combos.service';
+import { ModalClienteComponent } from '../../shared/modals/cliente/modal-cliente';
 
 @Component({
   selector: 'app-clientes',
   standalone: true,
-  imports: [CommonModule, BuscadorComponent],
+  imports: [CommonModule, BuscadorComponent, ModalClienteComponent],
   templateUrl: './clientes.html',
   styleUrls: ['./clientes.scss']
 })
+// Clase Clientes
 export class Clientes implements OnInit {
 
   // Configuración del buscador
@@ -84,6 +86,12 @@ export class Clientes implements OnInit {
     start: '0',
     limit: '10'
   };
+
+  // Estado del modal de cliente
+  mostrarModalCliente: boolean = false;
+  clienteSeleccionado: Cliente | null = null;
+  clienteIdSeleccionado: string | number | null = null;
+  modoModalCliente: 'crear' | 'editar' = 'crear';
 
   // Propiedades para compatibilidad con el template
   get clientes(): Cliente[] {
@@ -388,8 +396,11 @@ export class Clientes implements OnInit {
    */
   editarCliente(cliente: Cliente) {
     console.log('Editar cliente:', cliente);
-    // TODO: Implementar navegación a formulario de edición
-    alert(`Editar cliente: ${cliente.nombreCompleto}`);
+    // Abrir modal en modo edición con el cliente seleccionado
+    this.modoModalCliente = 'editar';
+    this.clienteSeleccionado = cliente;
+    this.clienteIdSeleccionado = (cliente?.idPaciente as any) ?? null;
+    this.mostrarModalCliente = true;
   }
 
   /**
@@ -445,6 +456,28 @@ export class Clientes implements OnInit {
    */
   nuevoCliente() {
     console.log('Crear nuevo cliente');
-    // Aquí se implementaría la lógica para abrir el modal de creación
+    // Abrir modal en modo creación y limpiar selección
+    this.modoModalCliente = 'crear';
+    this.clienteSeleccionado = null;
+    this.clienteIdSeleccionado = null;
+    this.mostrarModalCliente = true;
+  }
+
+  // Handlers del modal
+  onClienteCreado(nuevo: Cliente) {
+    // Refrescar resultados o insertar el nuevo provisionalmente
+    this.mostrarModalCliente = false;
+    this.buscarClientes();
+  }
+
+  onClienteActualizado(actualizado: Cliente) {
+    this.mostrarModalCliente = false;
+    this.buscarClientes();
+  }
+
+  onCerrarModalCliente() {
+    this.mostrarModalCliente = false;
+    this.clienteSeleccionado = null;
+    this.clienteIdSeleccionado = null;
   }
 }
