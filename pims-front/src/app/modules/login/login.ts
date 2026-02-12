@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { Auth } from '../../core/services/auth';
+import { Auth, AUTH_KEY, LOCK_KEY } from '../../core/services/auth';
 // PrimeNG imports
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -51,7 +51,6 @@ export class Login {
   }
 
   async loginWithUtilities(username: string, password: string) {
-    const AUTH_KEY = 'pims_front_authenticated';
     const result = await httpPost(
       '/PIMS/AccesoWebApp?bnd=1',
       { usuario: username, contrasena: password },
@@ -61,13 +60,15 @@ export class Login {
 
     if (result.success && result.data?.success === true) {
       // Manejar login exitoso
-      this.auth._authenticated.set(true);
-      localStorage.setItem(AUTH_KEY, '1');
       sessionStorage.setItem('usuario', String(result.data.idUsuario || ''));
       sessionStorage.setItem('idpuesto', String(result.data.idpuesto || ''));
+      sessionStorage.setItem('username', String(username || ''));
+      
+      this.auth.notifyLoginSuccess(password);
+      
       this.router.navigateByUrl('/dashboard');
       return { success: true, data: result.data };
-  }else{
+    } else {
     this.error = 'Error en el servidor';
     if (typeof Swal !== 'undefined') Swal.fire('Error en el servidor', '', 'error');
   }

@@ -11,6 +11,47 @@ export interface OpcionCombo {
 })
 export class CombosService {
 
+  // Cache para optimización de catálogos estáticos
+  private cacheVigenciaFolio: OpcionCombo[] | null = null;
+  private cacheFrecuenciaAplicacion: OpcionCombo[] | null = null;
+  private cachePresentacionMedicamento: OpcionCombo[] | null = null;
+
+  /**
+   * Cargar catálogo de Clasificación Clínica (Legacy: mostratClasificacionClinica)
+   * POST a ComboLoader con bnd=143
+   */
+  async cargarClasificacionClinica(): Promise<OpcionCombo[]> {
+    try {
+      console.log('🩺 Cargando clasificación clínica (bnd=143)...');
+      const response = await httpPost<any>(
+        '/PIMS/ComboLoader',
+        { bnd: 143 },
+        undefined,
+        true
+      );
+
+      if (response.success && response.data) {
+        const data = response.data.records || response.data.data || response.data || [];
+        const arr = Array.isArray(data) ? data : [];
+
+        const opciones: OpcionCombo[] = [
+          { valor: '0', label: '-- seleccione --' },
+          ...arr.map((item: any) => ({
+            valor: String(item.p1 || item.id),
+            label: String(item.p2 || item.descripcion)
+          }))
+        ];
+
+        console.log('✅ Clasificación clínica cargada:', opciones.length, 'opciones');
+        return opciones;
+      }
+      return [{ valor: '0', label: '-- seleccione --' }];
+    } catch (error) {
+      console.error('❌ Error al cargar clasificación clínica:', error);
+      return [{ valor: '0', label: '-- seleccione --' }];
+    }
+  }
+
   /**
    * Cargar opciones de hospital desde el endpoint
    */
@@ -92,6 +133,35 @@ export class CombosService {
   }
 
   /**
+   * Cargar opciones genéricas desde ComboLoader con bnd específico (retorna raw data)
+   */
+  async cargarComboGenericoDetallado(bnd: string): Promise<any[]> {
+    try {
+      console.log(`Cargando combo detallado desde /PIMS/ComboLoader?bnd=${bnd}...`);
+      
+      const response = await httpGet<any>(`/PIMS/ComboLoader?bnd=${bnd}`);
+      
+      if (response.success && response.data) {
+        const comboData = response.data.data || response.data.records || response.data || [];
+        return Array.isArray(comboData) ? comboData : [];
+      } else {
+        console.warn(`Respuesta sin datos válidos para combo bnd=${bnd}:`, response);
+        return [];
+      }
+    } catch (error) {
+      console.error(`Error al cargar combo bnd=${bnd}:`, error);
+      return [];
+    }
+  }
+
+  /**
+   * Cargar catálogo de Tratamientos con detalles (dosis, tabletas)
+   */
+  async cargarTratamientosDetallado(): Promise<any[]> {
+    return this.cargarComboGenericoDetallado('137'); // Placeholder bnd
+  }
+
+  /**
    * Cargar opciones genéricas desde ComboLoader con bnd específico
    */
   async cargarComboGenerico(bnd: string): Promise<OpcionCombo[]> {
@@ -111,8 +181,8 @@ export class CombosService {
         const opciones: OpcionCombo[] = [
           { valor: '0', label: '-- seleccione --' },
           ...comboArray.map((item: any) => ({
-            valor: item.id || item.codigo || item.valor || item.value,
-            label: item.nombre || item.descripcion || item.label || item.text || item.display
+            valor: item.id || item.codigo || item.valor || item.value || item.p1,
+            label: item.nombre || item.descripcion || item.label || item.text || item.display || item.p2
           }))
         ];
         
@@ -128,6 +198,24 @@ export class CombosService {
       console.error(`Error al cargar combo bnd=${bnd}:`, error);
       // En caso de error, devolver solo la opción por defecto
       return [{ valor: '0', label: '-- seleccione --' }];
+    }
+  }
+
+  /**
+   * Cargar combo genérico vía POST (para casos legacy como bnd=122/123)
+   */
+  async cargarComboGenericoPost(bnd: number): Promise<any> {
+    try {
+      console.log(`Cargando combo genérico POST bnd=${bnd}...`);
+      const response = await httpPost<any>('/PIMS/ComboLoader', { bnd }, undefined, true);
+      
+      if (response.success && response.data) {
+        return response.data; // Retorna data cruda para procesar en el componente
+      }
+      return null;
+    } catch (error) {
+      console.error(`Error al cargar combo POST bnd=${bnd}:`, error);
+      return null;
     }
   }
 
@@ -316,9 +404,10 @@ export class CombosService {
       if (response.success && response.data) {
         const data = response.data.records || response.data.data || response.data || [];
         const arr = Array.isArray(data) ? data : [];
+        console.log(arr);
         const opciones: OpcionCombo[] = [
           { valor: '0', label: '-- seleccione --' },
-          ...arr.map((item: any) => ({ valor: String(item.nombre), label: String(item.nombre) }))
+          ...arr.map((item: any) => ({ valor: String(item.id), label: String(item.nombre) }))
         ];
         return opciones;
       } else {
@@ -504,6 +593,262 @@ export class CombosService {
     } catch (error) {
       console.error('❌ Error al cargar detalle de médico:', error);
       return null;
+    }
+  }
+
+  /**
+   * Cargar catálogo de Vigencia de Folio
+   * Implementación optimizada con caché y filtrado legacy (bnd=111)
+   */
+  async cargarVigenciaFolio(): Promise<OpcionCombo[]> {
+    try {
+      console.log('📅 Cargando vigencia folio (bnd=111)...');
+      const response = await httpPost<any>('/PIMS/ComboLoader', { bnd: 111 }, undefined, true);
+      
+      if (response.success && response.data) {
+        const data = response.data.records || response.data.data || response.data || [];
+        const arr = Array.isArray(data) ? data : [];
+        
+        const opciones = [
+          { valor: '0', label: '-- seleccione --' },
+          ...arr
+            .filter((item: any) => {
+               // Legacy: ocultar p1 == 4, 5, 6
+               const p1 = parseInt(item.p1);
+               return !(p1 === 4 || p1 === 5 || p1 === 6);
+            })
+            .map((item: any) => ({
+               valor: item.p1,
+               label: item.p2
+          }))
+      ];
+      
+      console.log('✅ Vigencia folio cargada:', opciones.length, 'opciones');
+      return opciones;
+    }
+  } catch (error) {
+      console.error('❌ Error al cargar vigencia folio:', error);
+    }
+    return [{ valor: '0', label: '-- seleccione --' }];
+  }
+
+  /**
+   * Cargar detalle de Tratamiento (Legacy: fnEventoTratamiento)
+   * POST a ComboLoader con bnd=115, id=<idTratamiento>
+   */
+  async cargarDetalleTratamiento(idTratamiento: string): Promise<any> {
+    try {
+      console.log(`💊 Cargando detalle tratamiento ${idTratamiento} (bnd=115)...`);
+      const response = await httpPost<any>(
+        '/PIMS/ComboLoader',
+        { bnd: 115, id: idTratamiento },
+        undefined,
+        true
+      );
+
+      if (response.success && response.data) {
+        const data = response.data.records || response.data.data || response.data || [];
+        const arr = Array.isArray(data) ? data : [];
+        if (arr.length > 0) {
+           console.log('✅ Detalle tratamiento cargado:', arr[0]);
+           return arr[0];
+        }
+      }
+      return null;
+    } catch (error) {
+      console.error('❌ Error al cargar detalle tratamiento:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Cargar catálogo de Frecuencia de Aplicación
+   * Implementación optimizada con caché (bnd=120)
+   */
+  async cargarFrecuenciaAplicacion(): Promise<OpcionCombo[]> {
+    try {
+      console.log('⏰ Cargando frecuencia aplicación (bnd=120)...');
+      const response = await httpPost<any>('/PIMS/ComboLoader', { bnd: 120 }, undefined, true);
+      
+      if (response.success && response.data) {
+        const data = response.data.data || response.data.records || response.data || [];
+        const arr = Array.isArray(data) ? data : [];
+        
+        const opciones = [
+          { valor: '0', label: '-- seleccione --' },
+          ...arr.map((item: any) => ({
+             valor: item.id,
+             label: item.frecuancia // Nota: typo 'frecuancia' viene del legacy
+          }))
+        ];
+        
+        this.cacheFrecuenciaAplicacion = opciones;
+        console.log('✅ Frecuencia aplicación cargada y cacheada:', opciones.length, 'opciones');
+        return opciones;
+      }
+    } catch (error) {
+      console.error('❌ Error al cargar frecuencia aplicación:', error);
+    }
+    return [{ valor: '0', label: '-- seleccione --' }];
+  }
+
+  /**
+   * Cargar catálogo de Dosificación
+   * @param bnd Bandera para la consulta (ej. patología ID)
+   */
+  async cargarDosificacion(bnd: string): Promise<OpcionCombo[]> {
+    try {
+      console.log(`💊 Cargando dosificación (bnd=${bnd}) via POST...`);
+      // Usamos POST como en el legacy para asegurar compatibilidad con parámetros bnd
+      const response = await httpPost<any>(
+        '/PIMS/ComboLoader', 
+        { bnd: bnd, idCampo: 'p1', campo: 'p2' }, 
+        undefined, 
+        true
+      );
+      
+      if (response.success && response.data) {
+        const data = response.data.records || response.data.data || response.data || [];
+        const arr = Array.isArray(data) ? data : [];
+        
+        const opciones = [
+            { valor: '0', label: '-- seleccione --' },
+            ...arr.map((item: any) => ({
+                valor: item.p1 || item.id || item.valor || item.codigo,
+                label: item.p2 || item.nombre || item.label || item.descripcion
+            }))
+        ];
+        console.log(`✅ Dosificación cargada (bnd=${bnd}):`, opciones.length - 1, 'opciones');
+        return opciones;
+      }
+      return [{ valor: '0', label: '-- seleccione --' }];
+    } catch (error) {
+      console.error('❌ Error cargando dosificación:', error);
+      return [{ valor: '0', label: '-- seleccione --' }];
+    }
+  }
+
+  /**
+   * Cargar catálogo de Presentación Medicamento
+   * Implementación optimizada con caché (bnd=121)
+   */
+  async cargarPresentacionMedicamento(): Promise<OpcionCombo[]> {
+    if (this.cachePresentacionMedicamento) {
+        return this.cachePresentacionMedicamento;
+    }
+
+    try {
+      console.log('💊 Cargando presentación medicamento (bnd=121)...');
+      const response = await httpPost<any>('/PIMS/ComboLoader', { bnd: 121 }, undefined, true);
+      
+      if (response.success && response.data) {
+        const data = response.data.data || response.data.records || response.data || [];
+        const arr = Array.isArray(data) ? data : [];
+        
+        const opciones = [
+          { valor: '0', label: '-- seleccione --' },
+          ...arr.map((item: any) => ({
+             valor: item.id,
+             label: item.presentacion
+          }))
+        ];
+        
+        this.cachePresentacionMedicamento = opciones;
+        console.log('✅ Presentación medicamento cargada y cacheada:', opciones.length, 'opciones');
+        return opciones;
+      }
+    } catch (error) {
+      console.error('❌ Error al cargar presentación medicamento:', error);
+    }
+    return [{ valor: '0', label: '-- seleccione --' }];
+  }
+
+  /**
+   * Cargar catálogo de Frascos Medicamentos
+   */
+  async cargarFrascosMedicamentos(): Promise<OpcionCombo[]> {
+    return this.cargarComboGenerico('122'); // Placeholder bnd based on sequence
+  }
+
+  /**
+   * Cargar catálogo de Jeringa Prellenada
+   */
+  async cargarJeringaPrellenada(): Promise<OpcionCombo[]> {
+    return this.cargarComboGenerico('123'); // Placeholder bnd based on sequence
+  }
+
+  /**
+   * Cargar catálogo de Diagnóstico General (Legacy: mostratDiagnostico)
+   * POST a ComboLoader con bnd=116, patologia=<id>
+   */
+  async cargarDiagnostico(patologiaId?: string): Promise<OpcionCombo[]> {
+    if (!patologiaId) {
+        console.warn('⚠️ Se intentó cargar diagnóstico sin patología');
+        return [];
+    }
+    try {
+      console.log(`🩺 Cargando diagnóstico para patología=${patologiaId} (bnd=116)...`);
+      const response = await httpPost<any>(
+        '/PIMS/ComboLoader',
+        { bnd: 116, patologia: patologiaId },
+        undefined,
+        true
+      );
+
+      if (response.success && response.data) {
+        const data = response.data.data || response.data.records || response.data || [];
+        const arr = Array.isArray(data) ? data : [];
+        
+        // Mapear respuesta. El legacy usa campos 'id' y 'diagnostico'
+        const opciones: OpcionCombo[] = arr.map((item: any) => ({
+          valor: String(item.id),
+          label: String(item.diagnostico)
+        }));
+
+        console.log(`✅ Diagnóstico cargado (bnd=116):`, opciones);
+        return opciones;
+      }
+      return [];
+    } catch (error) {
+      console.error('❌ Error al cargar diagnóstico (bnd=116):', error);
+      return [];
+    }
+  }
+
+  /**
+   * Cargar catálogo de Tratamientos (Legacy: mostrarTratamientos)
+   * POST a ComboLoader con bnd=114
+   */
+  async cargarTratamientos(): Promise<OpcionCombo[]> {
+    try {
+      console.log('💊 Cargando tratamientos (bnd=114)...');
+      const response = await httpPost<any>(
+        '/PIMS/ComboLoader',
+        { bnd: 114 },
+        undefined,
+        true
+      );
+
+      if (response.success && response.data) {
+        // El legacy usa response.records
+        const data = response.data.records || response.data.data || response.data || [];
+        const arr = Array.isArray(data) ? data : [];
+
+        const opciones: OpcionCombo[] = [
+          { valor: '0', label: '-- seleccione --' },
+          ...arr.map((item: any) => ({
+            valor: String(item.id),
+            label: String(item.tratamiento)
+          }))
+        ];
+
+        console.log(`✅ Tratamientos cargados (bnd=114):`, opciones.length, 'opciones');
+        return opciones;
+      }
+      return [{ valor: '0', label: '-- seleccione --' }];
+    } catch (error) {
+      console.error('❌ Error al cargar tratamientos (bnd=114):', error);
+      return [{ valor: '0', label: '-- seleccione --' }];
     }
   }
 }

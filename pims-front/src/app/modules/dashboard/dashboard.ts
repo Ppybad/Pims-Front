@@ -102,7 +102,6 @@ export class Dashboard {
       console.log(result.data);
       
   }else{
-    console.log(2);
     this.error = 'Error en el servidor';
     if (typeof Swal !== 'undefined') Swal.fire('Error en el servidor', '', 'error');
   }

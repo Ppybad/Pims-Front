@@ -4,6 +4,7 @@ import { MainLayout } from './layouts/main-layout/main-layout';
 import { Clientes } from './modules/clientes/clientes';
 import { Dashboard } from './modules/dashboard/dashboard';
 import { Login } from './modules/login/login';
+import { LockScreen } from './modules/lock-screen/lock-screen';
 import { authGuard } from './core/services/auth.guard';
 import { NuevosRegistros } from './modules/nuevos-registros/nuevos-registros';
 import { VigenciaPacientes } from './modules/vigencia-pacientes/vigencia-pacientes';
@@ -19,7 +20,8 @@ import { IndicadoresPimsSede } from './modules/indicadores-pims-sede/indicadores
 import { IndicadoresPimsDescarga } from './modules/indicadores-pims-descarga/indicadores-pims-descarga';
 
 export const routes: Routes = [
-	 { path: 'login', component: Login },
+   { path: 'login', component: Login },
+   { path: 'lock', component: LockScreen },
   {
     path: '',
     component: MainLayout,

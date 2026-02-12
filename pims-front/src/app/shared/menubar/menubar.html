@@ -3,6 +3,7 @@
     <button pButton icon="pi pi-bars" class="p-button-text" (click)="toggleSidebar.emit()"></button>
   </ng-template>
   <ng-template pTemplate="end">
+    <p-button label="Bloquear" icon="pi pi-lock" styleClass="p-button-secondary mr-2" (click)="lock()"></p-button>
     <p-button label="Logout" icon="pi pi-power-off" styleClass="p-button-danger" (click)="logout()"></p-button>
   </ng-template>
 </p-menubar>

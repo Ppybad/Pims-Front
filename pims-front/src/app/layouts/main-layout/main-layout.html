@@ -1,4 +1,5 @@
 <div class="main-layout">
+  <app-lock-screen *ngIf="auth.isLocked()" class="lock-overlay"></app-lock-screen>
   <app-sidebar [menuItems]="menuItems" [visible]="sidebarVisible" (toggleSidebar)="toggleSidebar()"></app-sidebar>
   <div class="main-content" [class.sidebar-hidden]="!sidebarVisible">
     <app-menubar (toggleSidebar)="toggleSidebar()"></app-menubar>

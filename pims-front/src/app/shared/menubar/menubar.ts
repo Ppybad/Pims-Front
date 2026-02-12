@@ -2,7 +2,7 @@ import { Component, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MenubarModule } from 'primeng/menubar';
 import { ButtonModule } from 'primeng/button';
-import { Auth } from '../../core/services/auth';
+import { Auth, LOCK_KEY } from '../../core/services/auth';
 import { Router } from '@angular/router';
 
 @Component({
@@ -18,5 +18,9 @@ export class Menubar {
   logout() {
     this.auth.logout();
     this.router.navigate(['/login']);
+  }
+
+  lock() {
+    this.auth.lockSession();
   }
 }

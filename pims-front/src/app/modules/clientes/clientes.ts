@@ -159,7 +159,7 @@ export class Clientes implements OnInit {
    */
   async cargarOpcionesHospital(): Promise<void> {
     try {
-      console.log('🏥 Cargando opciones de hospital...');
+      console.log('Cargando opciones de hospital...');
       
       const opcionesHospital = await this.combosService.cargarHospitales();
       
@@ -183,7 +183,7 @@ export class Clientes implements OnInit {
    */
   async cargarOpcionesMolecula(): Promise<void> {
     try {
-      console.log('🧪 Cargando opciones de molécula...');
+      console.log(' Cargando opciones de molécula...');
       
       const opcionesMolecula = await this.combosService.cargarMoleculas();
       
