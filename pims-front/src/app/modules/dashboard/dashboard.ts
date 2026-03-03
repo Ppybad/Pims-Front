@@ -13,8 +13,7 @@ import { TableModule } from 'primeng/table';
 import { PanelMenuModule } from 'primeng/panelmenu';
 // utils
 import { httpPost } from '../../core/utils/http-utils';
-//sweetalert2
-declare const Swal: any;
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-dashboard',
@@ -97,15 +96,14 @@ export class Dashboard {
       true // useFormData = true para application/x-www-form-urlencoded
     );
 
-     if (result.success && result.data?.success === true) {
+     if (result.success) {
       // Manejar login exitoso
       console.log(result.data);
-      
-  }else{
-    this.error = 'Error en el servidor';
-    if (typeof Swal !== 'undefined') Swal.fire('Error en el servidor', '', 'error');
+      return { success: true, data: result.data };
+  } else {
+    this.error = result.message || 'Error en el servidor';
+    return { success: false, data: result.data };
   }
-  return { success: false, data: result.data };
   }
 
   initChartData() {

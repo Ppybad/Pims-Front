@@ -87,7 +87,7 @@
         </div>
         <div class="campo">
           <label for="inicialesPx">Iniciales px</label>
-          <input id="inicialesPx" type="text" pInputText formControlName="inicialesPx" readonly />
+          <input id="inicialesPx" type="text" pInputText formControlName="iniciales" readonly />
         </div>
       </div>
     </div>
@@ -173,8 +173,8 @@
       </div>
       <div class="fila-campos">
         <div class="campo">
-          <label for="especialidad">Especialidad</label>
-          <input id="especialidad" type="text" pInputText formControlName="especialidad" [readonly]="true" />
+          <label for="especialidadMedico">Especialidad</label>
+          <input id="especialidadMedico" type="text" pInputText formControlName="especialidadMedico" [readonly]="true" />
         </div>
         <div class="campo">
           <label for="correoMedico">Correo</label>
@@ -364,10 +364,10 @@
         </div>
         <div class="campo" *ngIf="visibilidad['divPresentacionMedicamneto']">
           <label for="PresentacionMedicamneto">Presentación de medicamento</label>
-          <select id="PresentacionMedicamneto" formControlName="presentacionMedicamento" [class.ng-invalid]="mostrarError('presentacionMedicamento')" (change)="onChangePresentacion()">
+          <select id="PresentacionMedicamneto" formControlName="idPresentacionMedicamento" [class.ng-invalid]="mostrarError('idPresentacionMedicamento')" (change)="onChangePresentacion()">
              <option *ngFor="let o of opcionesPresentacionMedicamento" [value]="o.valor">{{ o.label }}</option>
           </select>
-          <small class="error-message" *ngIf="mostrarError('presentacionMedicamento')">{{ obtenerMensajeError('presentacionMedicamento') }}</small>
+          <small class="error-message" *ngIf="mostrarError('idPresentacionMedicamento')">{{ obtenerMensajeError('idPresentacionMedicamento') }}</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divFrascosMedicamnetos']">
           <label for="clnFrascosMedicamnetos">Frasco de medicamento</label>
@@ -530,7 +530,7 @@
            </div>
            <div class="campo">
              <label for="clnTabletasDia">Tabletas por dia</label>
-             <input id="clnTabletasDia" type="text" pInputText formControlName="tabletasDia" readonly>
+             <input id="clnTabletasDia" type="text" pInputText formControlName="tabletasPorDia" readonly>
            </div>
         </div>
 

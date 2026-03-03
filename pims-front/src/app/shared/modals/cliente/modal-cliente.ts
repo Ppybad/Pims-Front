@@ -11,7 +11,7 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { Cliente, ClientesService } from '../../../core/services/clientes.service';
 import { CombosService, OpcionCombo } from '../../../core/services/combos.service';
 
-declare const Swal: any;
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-modal-cliente',
@@ -1455,15 +1455,15 @@ export class ModalClienteComponent implements OnInit, OnChanges {
               // Base: clnFechaTratamiento
               if (val === '5' || val === '1') {
                   resetOtroVig();
-                  fechaVControl?.setValue(sumarMeses(fechaTratamiento, 6));
+              fechaVControl?.setValue(sumarMeses(fechaTratamiento || fechaFA, 6));
               } else if (val === '6' || val === '2') {
                   resetOtroVig();
-                  fechaVControl?.setValue(sumarMeses(fechaTratamiento, 12));
+              fechaVControl?.setValue(sumarMeses(fechaTratamiento || fechaFA, 12));
               } else if (val === '3') {
                   showOtroVig();
               } else if (val === '4') {
                   resetOtroVig();
-                  fechaVControl?.setValue(sumarMeses(fechaTratamiento, 3));
+              fechaVControl?.setValue(sumarMeses(fechaTratamiento || fechaFA, 3));
               }
           } else if (institucion === '1') {
               // Base: fechaFA
@@ -1483,15 +1483,16 @@ export class ModalClienteComponent implements OnInit, OnChanges {
       } else {
           // Caso ELSE general (Legacy)
           // Base: fechaFA
+          const base = fechaFA || fechaTratamiento;
           if (val === '1') {
               resetOtroVig();
-              fechaVControl?.setValue(sumarMeses(fechaFA, 6));
+              fechaVControl?.setValue(sumarMeses(base, 6));
           } else if (val === '2') {
               resetOtroVig();
-              fechaVControl?.setValue(sumarMeses(fechaFA, 12));
+              fechaVControl?.setValue(sumarMeses(base, 12));
           } else if (val === '4') {
               resetOtroVig();
-              fechaVControl?.setValue(sumarMeses(fechaFA, 3));
+              fechaVControl?.setValue(sumarMeses(base, 3));
           } else if (val === '3') {
               showOtroVig();
           }
@@ -1521,10 +1522,10 @@ export class ModalClienteComponent implements OnInit, OnChanges {
       let fechaBase = '';
 
       if (moleculaId === 8 && (institucion === '3' || institucion === '2')) {
-          fechaBase = fechaTratamiento;
+          fechaBase = fechaTratamiento || fechaFA;
       } else {
           // Default para Molecula 8/Inst 1 y resto de casos
-          fechaBase = fechaFA;
+          fechaBase = fechaFA || fechaTratamiento;
       }
 
       if (fechaBase) {
@@ -2288,12 +2289,22 @@ export class ModalClienteComponent implements OnInit, OnChanges {
 
   // Cálculo de iniciales del paciente (Nombre + Apellido Paterno + Apellido Materno)
   private calcularIniciales(): string {
-    const nombre = (this.formularioCliente.get('nombre')?.value || '').trim();
-    const apat = (this.formularioCliente.get('apat')?.value || '').trim();
-    const amat = (this.formularioCliente.get('amat')?.value || '').trim();
-    if (!nombre || !apat || !amat) return '';
-    const ini = (s: string) => s.substring(0, 1).toUpperCase();
-    return ini(nombre) + ini(apat) + ini(amat);
+    const nombre = String(this.formularioCliente.get('nombre')?.value || '').trim();
+    const apat = String(this.formularioCliente.get('apellidoPaterno')?.value || '').trim();
+    const amat = String(this.formularioCliente.get('apellidoMaterno')?.value || '').trim();
+    const firstLetter = (s: string) => {
+      const cleaned = s
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '')
+        .trim();
+      const match = cleaned.match(/[A-Za-zÁÉÍÓÚÜÑa-záéíóúüñ]/);
+      return match ? match[0].toUpperCase() : '';
+    };
+    const i1 = firstLetter(nombre);
+    const i2 = firstLetter(apat);
+    const i3 = firstLetter(amat);
+    const result = `${i1}${i2}${i3}`.trim();
+    return result;
   }
 
   // Autocomplete: filtrar médicos localmente
@@ -2353,8 +2364,8 @@ export class ModalClienteComponent implements OnInit, OnChanges {
 
   // Wrapper para llamar a la carga de detalles (refactorizado de onTratamientoChange)
   async cargarDetallesTratamientoPorId(idTratamiento: string) {
-    const dosisCtrl = this.formularioCliente.get('clnDosis');
-    const tabletasCtrl = this.formularioCliente.get('clnTabletasDia');
+    const dosisCtrl = this.formularioCliente.get('dosisOncologia');
+    const tabletasCtrl = this.formularioCliente.get('tabletasPorDia');
 
     // Limpiar campos antes de cargar
     dosisCtrl?.setValue('');
@@ -2367,14 +2378,14 @@ export class ModalClienteComponent implements OnInit, OnChanges {
 
     try {
         const detalle = await this.combosService.cargarDetalleTratamiento(idTratamiento);
-        if (detalle) {
-            dosisCtrl?.setValue(detalle.dosis || '');
-            tabletasCtrl?.setValue(detalle.tabletas || '');
-            
-            if (detalle.idDosis) {
-                localStorage.setItem('idDosis', detalle.idDosis);
-            }
-        }
+      if (detalle) {
+          dosisCtrl?.setValue(detalle.dosis || '');
+          tabletasCtrl?.setValue(detalle.tabletas || '');
+          
+          if (detalle.idDosis) {
+              localStorage.setItem('idDosis', detalle.idDosis);
+          }
+      }
     } catch (error) {
         console.error('Error al obtener detalle del tratamiento:', error);
     }

@@ -10,8 +10,7 @@ import { CardModule } from 'primeng/card';
 import { PasswordModule } from 'primeng/password';
 import { MessageModule } from 'primeng/message';
 import { httpPost } from '../../core/utils/http-utils';
-// sweetalert2 is used in original code; try to reference global Swal if available
-declare const Swal: any;
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-login',
@@ -51,27 +50,15 @@ export class Login {
   }
 
   async loginWithUtilities(username: string, password: string) {
-    const result = await httpPost(
-      '/PIMS/AccesoWebApp?bnd=1',
-      { usuario: username, contrasena: password },
-      undefined, // headers por defecto
-      true // useFormData = true para application/x-www-form-urlencoded
-    );
-
+    const result = await this.auth.loginBackend(username, password, '/PIMS/AccesoWebApp?bnd=1');
     if (result.success && result.data?.success === true) {
-      // Manejar login exitoso
-      sessionStorage.setItem('usuario', String(result.data.idUsuario || ''));
-      sessionStorage.setItem('idpuesto', String(result.data.idpuesto || ''));
-      sessionStorage.setItem('username', String(username || ''));
-      
       this.auth.notifyLoginSuccess(password);
-      
       this.router.navigateByUrl('/dashboard');
       return { success: true, data: result.data };
     } else {
-    this.error = 'Error en el servidor';
-    if (typeof Swal !== 'undefined') Swal.fire('Error en el servidor', '', 'error');
+      this.error = 'Error en el servidor';
+      Swal.fire((result as any)?.message || 'Error en el servidor', '', 'error');
+      return { success: false, data: result.data };
+    }
   }
-  return { success: false, data: result.data };
-}
 }
