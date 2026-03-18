@@ -1,2 +1,292 @@
 @layer app-styles, primeng, another-css-library;
 @import "primeicons/primeicons.css";
+
+@layer app-styles {
+  :root {
+    --form-input-height: 42px;
+    --form-gap-x: 24px;
+    --form-gap-y: 16px;
+    --form-padding: 0.75rem;
+    --form-radius: 6px;
+    --form-border: #ced4da;
+    --form-label: #495057;
+    --form-bg: #fff;
+    --form-title-color: #495057;
+    --form-title-border: #667eea;
+    --form-focus: #667eea;
+    --form-error: #dc3545;
+    --form-shadow-focus: 0 0 0 0.2rem rgba(102,126,234,0.25);
+    --form-shadow-error: 0 0 0 0.2rem rgba(220,53,69,0.25);
+    --form-image-width: 56px;
+    --form-image-height: 56px;
+    --form-image-radius: 6px;
+  }
+
+  .form-container {
+    padding: 1.5rem;
+    background: var(--form-bg);
+  }
+  .form-container__section-title {
+    margin: 0 0 1rem 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--form-title-color);
+    border-bottom: 2px solid var(--form-title-border);
+    padding-bottom: 0.5rem;
+  }
+  .form-container__row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--form-gap-y) var(--form-gap-x);
+    margin-bottom: var(--form-gap-y);
+    width: 100%;
+  }
+  @media (max-width: 1024px) {
+    .form-container__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 768px) {
+    .form-container__row { grid-template-columns: 1fr; }
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .form-field__label {
+    font-weight: 600;
+    color: var(--form-label);
+    margin-bottom: 4px;
+    font-size: 0.95rem;
+  }
+  .form-field__input {
+    width: 100%;
+    height: var(--form-input-height);
+    border: 1px solid var(--form-border);
+    border-radius: var(--form-radius);
+    padding: var(--form-padding);
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    background-color: var(--form-bg);
+  }
+  .form-field__input:focus {
+    border-color: var(--form-focus);
+    box-shadow: var(--form-shadow-focus);
+    outline: none;
+  }
+  .form-field__input.ng-invalid.ng-touched {
+    border-color: var(--form-error);
+    border-width: 2px;
+    box-shadow: var(--form-shadow-error);
+  }
+  .form-alert {
+    color: var(--form-error);
+    font-size: 0.8rem;
+    margin-top: 4px;
+    display: block;
+  }
+  .form-image {
+    width: var(--form-image-width);
+    height: var(--form-image-height);
+    border-radius: var(--form-image-radius);
+    object-fit: cover;
+  }
+
+  :where(.seccion-formulario) {
+    padding: 1.5rem;
+    background: var(--form-bg);
+  }
+  :where(.seccion-formulario .titulo-seccion) {
+    margin: 0 0 1rem 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--form-title-color);
+    border-bottom: 2px solid var(--form-title-border);
+    padding-bottom: 0.5rem;
+  }
+  :where(.seccion-formulario .fila-campos) {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: var(--form-gap-y) var(--form-gap-x) !important;
+    margin-bottom: var(--form-gap-y) !important;
+    width: 100% !important;
+  }
+  @media (max-width: 1024px) {
+    :where(.seccion-formulario .fila-campos) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
+  @media (max-width: 768px) {
+    :where(.seccion-formulario .fila-campos) { grid-template-columns: 1fr !important; }
+  }
+  :where(.fila-campos .campo) {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  :where(.campo label) {
+    font-weight: 600;
+    color: var(--form-label);
+    margin-bottom: 4px;
+    font-size: 0.95rem;
+  }
+  :where(.campo input, .campo select, .campo textarea, .p-inputtext) {
+    width: 100%;
+    height: var(--form-input-height);
+    border: 1px solid var(--form-border);
+    border-radius: var(--form-radius);
+    padding: var(--form-padding);
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    background-color: var(--form-bg);
+  }
+  :where(.campo input:focus, .campo select:focus, .campo textarea:focus, .p-inputtext:focus) {
+    border-color: var(--form-focus);
+    box-shadow: var(--form-shadow-focus) !important;
+    outline: none !important;
+  }
+  :where(.campo input.ng-invalid.ng-touched, .campo select.ng-invalid.ng-touched, .p-inputtext.ng-invalid.ng-touched) {
+    border-color: var(--form-error);
+    border-width: 2px;
+    box-shadow: var(--form-shadow-error);
+  }
+  :where(.campo input.ng-invalid:focus, .campo select.ng-invalid:focus, .p-inputtext.ng-invalid:focus) {
+    border-color: var(--form-error) !important;
+    border-width: 2px !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+  :where(.campo input:focus-visible, .campo select:focus-visible, .p-inputtext:focus-visible) {
+    border-color: var(--form-focus) !important;
+    box-shadow: var(--form-shadow-focus) !important;
+    outline: none !important;
+  }
+  :where(.campo input.ng-invalid:focus-visible, .campo select.ng-invalid:focus-visible, .p-inputtext.ng-invalid:focus-visible) {
+    border-color: var(--form-error) !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+  :where(.error-message) {
+    color: var(--form-error);
+    font-size: 0.8rem;
+    margin-top: 4px;
+    display: block;
+  }
+  :where(.seccion-formulario img) {
+    width: var(--form-image-width);
+    height: var(--form-image-height);
+    border-radius: var(--form-image-radius);
+    object-fit: cover;
+  }
+
+  /* Header y estructura del modal secundario igual al sistema */
+  :where(.modal-secundario.p-dialog .p-dialog-header) {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: #fff !important;
+    border-radius: 8px 8px 0 0 !important;
+    padding: 1.25rem 1.5rem !important;
+  }
+  :where(.modal-secundario .p-dialog-header .p-dialog-title) {
+    font-size: 1.15rem !important;
+    font-weight: 600 !important;
+  }
+  :where(.modal-secundario .p-dialog-header .p-dialog-header-icon) {
+    color: #fff !important;
+  }
+  :where(.modal-secundario .p-dialog-header .p-dialog-header-icon:hover) {
+    background-color: rgba(255,255,255,0.12) !important;
+  }
+  :where(.modal-secundario .p-dialog-content) {
+    padding: 0 !important;
+  }
+  :where(.modal-secundario .p-dialog-footer) {
+    padding: 1rem 1.5rem !important;
+    border-top: 1px solid #e9ecef !important;
+    background-color: #f8f9fa !important;
+  }
+
+  :where(.modal-secundario .grupo-pasos .p-button) {
+    border-radius: 0 !important;
+    padding: 0.45rem 0.9rem !important;
+    font-weight: 600 !important;
+    border: 1.5px solid #d0d6e2 !important;
+    background: transparent !important;
+    color: #334155 !important;
+    box-shadow: none !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease !important;
+    flex: 1 1 0 !important;
+    margin: 0 !important;
+    border-right-width: 0 !important;
+  }
+  :where(.modal-secundario .grupo-pasos .p-button:first-child) {
+    border-top-left-radius: 9999px !important;
+    border-bottom-left-radius: 9999px !important;
+  }
+  :where(.modal-secundario .grupo-pasos .p-button:last-child) {
+    border-right-width: 1.5px !important;
+    border-top-right-radius: 9999px !important;
+    border-bottom-right-radius: 9999px !important;
+  }
+  :where(.modal-secundario .grupo-pasos .p-button:hover:not(:disabled)) {
+    transform: translateY(-1px);
+    background-color: rgba(255,255,255,0.4) !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.10) !important;
+  }
+  :where(.modal-secundario .grupo-pasos .p-button:disabled) {
+    opacity: 0.75 !important;
+    cursor: not-allowed !important;
+  }
+  :where(.modal-secundario .grupo-pasos .paso-activo.p-button) {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: #fff !important;
+    border-color: #6b6be8 !important;
+    box-shadow: 0 6px 16px rgba(102,126,234,0.35) !important;
+  }
+  :where(.modal-secundario .grupo-pasos .paso-completado.p-button) {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+    color: #fff !important;
+    border-color: #16a34a !important;
+  }
+  :where(.modal-secundario .grupo-pasos .paso-deshabilitado.p-button) {
+    background: transparent !important;
+    color: #9ca3af !important;
+    border-color: #e5e7eb !important;
+    border-style: dashed !important;
+  }
+  :where(.modal-secundario .grupo-pasos) {
+    position: relative;
+    width: 100%;
+    padding-bottom: 0.5rem;
+    display: flex !important;
+    gap: 0 !important;
+  }
+  :where(.modal-secundario .grupo-pasos)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 4px;
+    border-radius: 9999px;
+    background: rgba(107,114,128,0.25);
+  }
+  :where(.modal-secundario .grupo-pasos)::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    width: 33.333%;
+    transition: width 0.2s ease;
+  }
+  :where(.modal-secundario .grupo-pasos:has(.paso-activo:nth-child(1)))::after { width: 33.333%; }
+  :where(.modal-secundario .grupo-pasos:has(.paso-activo:nth-child(2)))::after { width: 66.666%; }
+  :where(.modal-secundario .grupo-pasos:has(.paso-activo:nth-child(3)))::after { width: 100%; }
+  
+  :where(.swal2-container) {
+    z-index: 2000 !important;
+  }
+  :where(.p-toast) {
+    z-index: 99999 !important;
+  }
+}

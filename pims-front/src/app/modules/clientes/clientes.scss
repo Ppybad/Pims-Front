@@ -25,6 +25,169 @@
     }
   }
 
+.clientes-shell {}
+
+:host ::ng-deep .modal-secundario {
+  .contenido-secundario {
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    width: 100%;
+  }
+  .p-dialog-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 8px 8px 0 0;
+    padding: 1.25rem 1.5rem;
+    .p-dialog-title { font-size: 1.15rem; font-weight: 600; }
+    .p-dialog-header-icon { color: white; }
+  }
+  .p-dialog-content { padding: 0; }
+  .p-dialog-footer { padding: 1rem 1.5rem; border-top: 1px solid #e9ecef; background-color: #f8f9fa; }
+  .botones-modal { display: flex; justify-content: flex-end; gap: 0.75rem; }
+
+  .grupo-pasos {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    align-items: center;
+  }
+  .grupo-pasos .p-button {
+    border-radius: 9999px !important;
+    padding: 0.45rem 0.9rem !important;
+    font-weight: 600 !important;
+    border: 1.5px solid #d0d6e2 !important;
+    background: transparent !important;
+    color: #334155 !important;
+    box-shadow: none !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease !important;
+  }
+  .grupo-pasos .p-button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background-color: rgba(255,255,255,0.4) !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.10) !important;
+  }
+  .grupo-pasos .p-button:disabled {
+    opacity: 0.75 !important;
+    cursor: not-allowed !important;
+  }
+  .grupo-pasos .paso-activo.p-button {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: #fff !important;
+    border-color: #6b6be8 !important;
+    box-shadow: 0 6px 16px rgba(102,126,234,0.35) !important;
+  }
+  .grupo-pasos .paso-completado.p-button {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+    color: #fff !important;
+    border-color: #16a34a !important;
+  }
+  .grupo-pasos .paso-deshabilitado.p-button {
+    background: transparent !important;
+    color: #9ca3af !important;
+    border-color: #e5e7eb !important;
+    border-style: dashed !important;
+  }
+
+  .form-wizard {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .seccion-formulario {
+    padding: 0;
+    border-bottom: 1px solid #e9ecef;
+  }
+  .seccion-formulario .titulo-seccion {
+    margin: 0 0 1rem 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 0.5rem;
+  }
+
+  .seccion-formulario .fila-campos,
+  .modal-secundario .fila-campos {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)) !important;
+    grid-auto-flow: dense;
+    align-items: start;
+    gap: 16px 24px !important;
+    margin-bottom: 16px !important;
+    width: 100% !important;
+  }
+  @media (max-width: 768px) {
+    .seccion-formulario .fila-campos {
+      grid-template-columns: 1fr !important;
+      gap: 16px !important;
+    }
+  }
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .seccion-formulario .fila-campos {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+  }
+
+  .campo {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    min-width: 0;
+  }
+  .campo label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 4px;
+    font-size: 0.95rem;
+  }
+  .p-inputtext {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    background-color: #fff;
+  }
+  .campo input,
+  .campo input[type="date"],
+  .campo select {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 0.75rem;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    background-color: #fff;
+  }
+  select {
+    appearance: none;
+    background-position: right 12px center;
+    padding-right: 40px;
+  }
+  .select-placeholder {
+    background-color: #e9ecef !important;
+    color: #495057;
+  }
+  .campo input.ng-invalid.ng-touched,
+  .campo select.ng-invalid.ng-touched {
+    border-color: #dc3545;
+    border-width: 2px;
+    box-shadow: 0 0 0 0.2rem rgba(220,53,69,0.25);
+  }
+  .error-message {
+    color: #dc3545;
+    font-size: 0.8rem;
+    margin-top: 4px;
+    display: block;
+  }
+}
   // Indicador de carga
   .loading-container {
     display: flex;
@@ -525,5 +688,72 @@
         }
       }
     }
+  }
+
+  .grupo-pasos {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .seccion-formulario {
+    padding: 1.5rem;
+    border-bottom: 1px solid #e9ecef;
+  }
+  .seccion-formulario .titulo-seccion {
+    margin: 0 0 1.5rem 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 0.5rem;
+  }
+
+  .fila-campos {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  @media (max-width: 768px) {
+    .fila-campos {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  }
+
+  .campo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .campo label {
+    font-weight: 500;
+    color: #495057;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+  }
+  .campo input,
+  .campo input[type="date"],
+  .campo select {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    background-color: #fff;
+    &:focus { border-color: #667eea; box-shadow: 0 0 0 0.2rem rgba(102,126,234,0.25); outline: none; }
+  }
+  .campo input.ng-invalid.ng-touched,
+  .campo select.ng-invalid.ng-touched {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220,53,69,0.25);
+  }
+  .error-message {
+    color: #dc3545;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
   }
 }

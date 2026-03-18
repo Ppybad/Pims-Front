@@ -10,7 +10,7 @@ import { CardModule } from 'primeng/card';
 import { PasswordModule } from 'primeng/password';
 import { MessageModule } from 'primeng/message';
 import { httpPost } from '../../core/utils/http-utils';
-import Swal from 'sweetalert2';
+import { NotificationService } from '../../core/services/notification.service';
 
 @Component({
   selector: 'app-login',
@@ -33,7 +33,7 @@ export class Login {
   password = '';
   error = '';
 
-  constructor(private auth: Auth, private router: Router) {}
+  constructor(private auth: Auth, private router: Router, private notification: NotificationService) {}
 
   onSubmit(e: Event) {
     e.preventDefault();
@@ -57,7 +57,7 @@ export class Login {
       return { success: true, data: result.data };
     } else {
       this.error = 'Error en el servidor';
-      Swal.fire((result as any)?.message || 'Error en el servidor', '', 'error');
+      this.notification.error('Error', (result as any)?.message || 'Error en el servidor');
       return { success: false, data: result.data };
     }
   }

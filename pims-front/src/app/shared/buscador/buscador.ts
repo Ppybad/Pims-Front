@@ -30,12 +30,22 @@ export class BuscadorComponent {
   @Input() campos: CampoBusqueda[] = [];
   @Input() mostrarNuevo = true;
   @Input() tituloNuevo = 'Nuevo Usuario';
+  @Input() mostrarAccionSecundaria = false;
+  @Input() tituloAccionSecundaria = 'Acción';
+  @Input() iconoAccionSecundaria = 'pi pi-plus';
+  @Input() pasosAccion: { label: string; icon?: string }[] = [];
+  @Input() mostrarPasosAccion = false;
+  
+  @Output() pasoClick = new EventEmitter<number>();
   
   @Output() buscar = new EventEmitter<any>();
   @Output() limpiar = new EventEmitter<void>();
   @Output() nuevo = new EventEmitter<void>();
+  @Output() accionSecundaria = new EventEmitter<void>();
   
   formulario: FormGroup;
+  currentPaso = 0;
+  pasosCompletados: boolean[] = [];
   
   constructor(private fb: FormBuilder) {
     this.formulario = this.fb.group({});
@@ -46,6 +56,9 @@ export class BuscadorComponent {
       const valorInicial = campo.valorPorDefecto !== undefined ? campo.valorPorDefecto : '';
       this.formulario.addControl(campo.nombre, this.fb.control(valorInicial));
     });
+    this.pasosCompletados = this.pasosAccion && this.pasosAccion.length > 0
+      ? new Array(this.pasosAccion.length).fill(false)
+      : [];
   }
   
   onBuscar() {
@@ -64,5 +77,24 @@ export class BuscadorComponent {
   
   onNuevo() {
     this.nuevo.emit();
+  }
+  
+  onAccionSecundaria() {
+    this.accionSecundaria.emit();
+  }
+  
+  onPasoAccion(index: number) {
+    if (index !== this.currentPaso) return;
+    this.pasosCompletados[index] = true;
+    this.currentPaso = Math.min(this.currentPaso + 1, this.pasosAccion.length);
+    this.pasoClick.emit(index);
+  }
+  
+  isPasoDisabled(index: number): boolean {
+    return index > this.currentPaso;
+  }
+  
+  isArray(val: any): boolean {
+    return Array.isArray(val);
   }
 }

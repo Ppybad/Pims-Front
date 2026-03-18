@@ -4,13 +4,14 @@ import { RouterOutlet } from '@angular/router';
 import { Menubar } from '../../shared/menubar/menubar';
 import { Sidebar } from '../../shared/sidebar/sidebar';
 import { MenuItem } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
 import { Auth } from '../../core/services/auth';
 import { LockScreen } from '../../modules/lock-screen/lock-screen';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, Menubar, Sidebar, LockScreen],
+  imports: [CommonModule, RouterOutlet, Menubar, Sidebar, LockScreen, ToastModule],
   templateUrl: './main-layout.html',
   styleUrls: ['./main-layout.scss']
 })

@@ -324,8 +324,8 @@
         </div>
         <div class="campo" *ngIf="visibilidad['divFechaFolioReceta']">
           <label for="clnFechaFolioReceta">Fecha de folio de receta</label>
-          <input id="clnFechaFolioReceta" type="date" formControlName="fechaReceta" [class.ng-invalid]="mostrarError('fechaReceta')">
-          <small class="error-message" *ngIf="mostrarError('fechaReceta')">{{ obtenerMensajeError('fechaReceta') }}</small>
+          <input id="clnFechaFolioReceta" type="date" formControlName="fechaFolioReceta" [class.ng-invalid]="mostrarError('fechaFolioReceta')">
+          <small class="error-message" *ngIf="mostrarError('fechaFolioReceta')">{{ obtenerMensajeError('fechaFolioReceta') }}</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divFechaSometimiento']">
           <label for="clnFechaSometimiento">F. de sometimiento</label>

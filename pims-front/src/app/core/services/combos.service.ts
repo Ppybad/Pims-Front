@@ -608,20 +608,20 @@ export class CombosService {
       if (response.success && response.data) {
         const data = response.data.records || response.data.data || response.data || [];
         const arr = Array.isArray(data) ? data : [];
-        
-        const opciones = [
+        let opciones = [
           { valor: '0', label: '-- seleccione --' },
-          ...arr
-            .filter((item: any) => {
-               // Legacy: ocultar p1 == 4, 5, 6
-               const p1 = parseInt(item.p1);
-               return !(p1 === 4 || p1 === 5 || p1 === 6);
-            })
-            .map((item: any) => ({
-               valor: item.p1,
-               label: item.p2
+          ...arr.map((item: any) => ({
+             valor: String(item.p1 ?? '').trim(),
+             label: String(item.p2 ?? '').trim()
           }))
-      ];
+        ];
+        const seen = new Set<string>();
+        opciones = opciones.filter(o => {
+          const k = String(o.valor ?? '').trim();
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
       
       console.log('✅ Vigencia folio cargada:', opciones.length, 'opciones');
       return opciones;

@@ -1,4 +1,5 @@
 import { getBackendBaseUrl } from '../runtime-config';
+import { NotificationService } from '../services/notification.service';
 
 export interface HttpRequestOptions {
   endpoint: string;
@@ -36,11 +37,11 @@ export async function httpRequest<T = any>(options: HttpRequestOptions): Promise
 
     // Configurar headers por defecto
     const defaultHeaders: Record<string, string> = {
-      'X-Requested-With': 'XMLHttpRequest', // ✅ CRÍTICO: Header requerido por el backend
-      'Connection': 'keep-alive', // ✅ Coincidir con JSP
+      'X-Requested-With': 'XMLHttpRequest',
+      'Connection': 'keep-alive',
       'Accept': 'application/json, text/plain, */*',
-      // Preferimos UTF-8 en el request para que el backend decodifique correctamente caracteres acentuados
-      'Accept-Charset': 'UTF-8'
+      'Accept-Charset': 'UTF-8',
+      'Content-Type': 'application/json; charset=UTF-8'
     };
     
     // Preparar el body según el tipo
@@ -74,15 +75,6 @@ export async function httpRequest<T = any>(options: HttpRequestOptions): Promise
       credentials: 'include' // ✅ CRÍTICO: Incluir cookies de sesión
     });
 
-    // Verificar si la respuesta es exitosa
-    if (!response.ok) {
-      return {
-        success: false,
-        message: 'Network error',
-        status: response.status
-      };
-    }
-
     // Obtener el texto de la respuesta usando el charset correcto
     const buffer = await response.arrayBuffer();
     // Intentar detectar charset desde cabeceras; si no viene, usar el configurado o ISO-8859-15
@@ -100,7 +92,26 @@ export async function httpRequest<T = any>(options: HttpRequestOptions): Promise
       responseText = decoder.decode(buffer);
     }
     
-    // Parsear la respuesta si se solicita (por defecto true)
+    if (!response.ok) {
+      let msg = response.statusText || 'Error en la solicitud';
+      try {
+        const jsonErr = JSON.parse(responseText);
+        msg = jsonErr.message || jsonErr.error || msg;
+      } catch (_) {
+      }
+      if (response.status === 401) msg = 'Sesión expirada o credenciales inválidas';
+      else if (response.status === 403) msg = 'Acceso denegado';
+      else if (response.status === 404) msg = 'Recurso no encontrado';
+      else if (response.status >= 500) msg = 'Error del servidor';
+      NotificationService.toastError(msg, 'Error');
+      return {
+        success: false,
+        message: msg,
+        status: response.status,
+        error: msg
+      };
+    }
+
     let parsedData: any;
     if (options.parseResponse !== false) {
       try {
@@ -126,7 +137,7 @@ export async function httpRequest<T = any>(options: HttpRequestOptions): Promise
     };
 
   } catch (error) {
-    console.error('httpRequest error:', error);
+    NotificationService.toastError(String(error), 'Error');
     return {
       success: false,
       error: String(error)

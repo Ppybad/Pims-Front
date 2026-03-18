@@ -13,7 +13,6 @@ import { TableModule } from 'primeng/table';
 import { PanelMenuModule } from 'primeng/panelmenu';
 // utils
 import { httpPost } from '../../core/utils/http-utils';
-import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-dashboard',

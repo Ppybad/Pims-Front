@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideHttpClient } from '@angular/common/http';
 import { providePrimeNG } from 'primeng/config';
+import { MessageService } from 'primeng/api';
 import Aura from '@primeuix/themes/aura';
 import Lara from '@primeuix/themes/lara';
 
@@ -26,6 +27,7 @@ export const appConfig: ApplicationConfig = {
                 }
             }  
         }),
-    provideAnimations()
+    provideAnimations(),
+    MessageService
   ]
 };

@@ -8,9 +8,13 @@
     [campos]="camposBuscador"
     [mostrarNuevo]="true"
     [tituloNuevo]="'Nuevo Cliente'"
+    [mostrarAccionSecundaria]="true"
+    [tituloAccionSecundaria]="'Otro Modal'"
+    [iconoAccionSecundaria]="'pi pi-id-card'"
     (buscar)="buscarClientes($event)"
     (limpiar)="limpiarBuscador()"
     (nuevo)="nuevoCliente()"
+    (accionSecundaria)="abrirModalSecundario()"
   ></app-buscador>
 
   <!-- Indicador de carga -->
@@ -154,3 +158,9 @@
   (clienteCreado)="onClienteCreado($event)"
   (cerrarModal)="onCerrarModalCliente()">
 </app-modal-cliente>
+
+<!-- Modal secundario -->
+<app-modal-accion-secundaria
+  [(visible)]="mostrarModalSecundario"
+  (cerrarModal)="cerrarModalSecundario()">
+</app-modal-accion-secundaria>

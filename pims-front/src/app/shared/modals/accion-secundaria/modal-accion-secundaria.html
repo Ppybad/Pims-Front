@@ -1,0 +1,296 @@
+<p-dialog 
+  [(visible)]="visible"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  header="Acción secundaria"
+  styleClass="modal-editar-usuario modal-secundario"
+  [style]="{ width: '900px', maxHeight: '90vh' }"
+  appendTo="body"
+  [baseZIndex]="1200"
+  (onHide)="cerrar()">
+  <div class="contenido-secundario">
+    <div class="grupo-pasos">
+      <button 
+        *ngFor="let paso of pasosBuscador; let i = index"
+        pButton 
+        type="button" 
+        [label]="paso.label" 
+        [icon]="(pasosCompletadosModal[i] ? 'pi pi-check' : (paso.icon || 'pi pi-circle'))" 
+        [disabled]="i > pasoActual || (i === 0 && pasosCompletadosModal[0])" 
+        [ngClass]="{ 'paso-activo': i === pasoActual, 'paso-completado': pasosCompletadosModal[i], 'paso-deshabilitado': i > pasoActual }"
+        (click)="onPasoModalClick(i)">
+      </button>
+    </div>
+    <div [ngSwitch]="pasoActual">
+      <div *ngSwitchCase="0">
+        <form class="form-wizard" [formGroup]="formPaso1" (ngSubmit)="completarPaso1()">
+          <div class="seccion-formulario">
+            <h3 class="titulo-seccion">Información persona</h3>
+            <div class="fila-campos">
+              <div class="campo">
+                <label for="nombre">Nombre(s)</label>
+                <input id="nombre" type="text" pInputText formControlName="nombre" [class.ng-invalid]="formPaso1.get('nombre')?.invalid && (formPaso1.get('nombre')?.dirty || formPaso1.get('nombre')?.touched)" placeholder="Ingresa el nombre" />
+                <small class="error-message" *ngIf="mostrarErrorPaso1('nombre')">{{ obtenerMensajeErrorPaso1('nombre') }}</small>
+              </div>
+              <div class="campo">
+                <label for="apellidoPaterno">Apellido Paterno</label>
+                <input id="apellidoPaterno" type="text" pInputText formControlName="apellidoPaterno" [class.ng-invalid]="formPaso1.get('apellidoPaterno')?.invalid && (formPaso1.get('apellidoPaterno')?.dirty || formPaso1.get('apellidoPaterno')?.touched)" placeholder="Apellido paterno" />
+                <small class="error-message" *ngIf="mostrarErrorPaso1('apellidoPaterno')">{{ obtenerMensajeErrorPaso1('apellidoPaterno') }}</small>
+              </div>
+              <div class="campo">
+                <label for="apellidoMaterno">Apellido Materno</label>
+                <input id="apellidoMaterno" type="text" pInputText formControlName="apellidoMaterno" [class.ng-invalid]="formPaso1.get('apellidoMaterno')?.invalid && (formPaso1.get('apellidoMaterno')?.dirty || formPaso1.get('apellidoMaterno')?.touched)" placeholder="Apellido materno" />
+                <small class="error-message" *ngIf="mostrarErrorPaso1('apellidoMaterno')">{{ obtenerMensajeErrorPaso1('apellidoMaterno') }}</small>
+              </div>
+            </div>
+            <div class="fila-campos">
+              <div class="campo">
+                <label for="fnac">F. Nacimiento</label>
+                <input id="fnac" type="date" formControlName="fechaNacimiento" [class.ng-invalid]="formPaso1.get('fechaNacimiento')?.invalid && (formPaso1.get('fechaNacimiento')?.dirty || formPaso1.get('fechaNacimiento')?.touched)" />
+                <small class="error-message" *ngIf="mostrarErrorPaso1('fechaNacimiento')">{{ obtenerMensajeErrorPaso1('fechaNacimiento') }}</small>
+              </div>
+              <div class="campo">
+                <label for="edad">Edad</label>
+                <input id="edad" type="text" pInputText formControlName="edad" readonly />
+              </div>
+              <div class="campo">
+                <label for="genero">Género</label>
+                <select id="genero" formControlName="sexo" [class.ng-invalid]="formPaso1.get('sexo')?.invalid && (formPaso1.get('sexo')?.dirty || formPaso1.get('sexo')?.touched)" [ngClass]="{'select-placeholder': !formPaso1.get('sexo')?.value}">
+                  <option value="">- Seleccione -</option>
+                  <option *ngFor="let opcion of opcionesGenero" [value]="opcion.value">{{ opcion.label }}</option>
+                </select>
+                <small class="error-message" *ngIf="mostrarErrorPaso1('sexo')">{{ obtenerMensajeErrorPaso1('sexo') }}</small>
+              </div>
+            </div>
+            <div class="fila-campos">
+              <div class="campo">
+                <label for="correo">Correo</label>
+                <input id="correo" type="email" pInputText formControlName="correo" [class.ng-invalid]="formPaso1.get('correo')?.invalid && (formPaso1.get('correo')?.dirty || formPaso1.get('correo')?.touched)" placeholder="correo@ejemplo.com" />
+                <small class="error-message" *ngIf="mostrarErrorPaso1('correo')">{{ obtenerMensajeErrorPaso1('correo') }}</small>
+              </div>
+              <div class="campo">
+                <label for="telefono">Teléfono</label>
+                <input id="telefono" type="tel" pInputText formControlName="telefono" [class.ng-invalid]="formPaso1.get('telefono')?.invalid && (formPaso1.get('telefono')?.dirty || formPaso1.get('telefono')?.touched)" placeholder="10 dígitos" />
+                <small class="error-message" *ngIf="mostrarErrorPaso1('telefono')">{{ obtenerMensajeErrorPaso1('telefono') }}</small>
+              </div>
+              <div class="campo">
+                <label for="celular">Celular</label>
+                <input id="celular" type="tel" pInputText formControlName="celular" [class.ng-invalid]="formPaso1.get('celular')?.invalid && (formPaso1.get('celular')?.dirty || formPaso1.get('celular')?.touched)" placeholder="10 dígitos" />
+                <small class="error-message" *ngIf="mostrarErrorPaso1('celular')">{{ obtenerMensajeErrorPaso1('celular') }}</small>
+              </div>
+            </div>
+            <div class="fila-campos">
+              <div class="campo">
+                <label for="estado">Estado</label>
+                <select id="estado" formControlName="idEstado" [class.ng-invalid]="formPaso1.get('idEstado')?.invalid && (formPaso1.get('idEstado')?.dirty || formPaso1.get('idEstado')?.touched)" [ngClass]="{'select-placeholder': formPaso1.get('idEstado')?.value === '0'}">
+                  <option *ngFor="let e of opcionesEstado" [value]="e.valor">{{ e.label }}</option>
+                </select>
+                <small class="error-message" *ngIf="mostrarErrorPaso1('idEstado')">{{ obtenerMensajeErrorPaso1('idEstado') }}</small>
+              </div>
+              <div class="campo">
+                <label for="municipio">Municipio</label>
+                <select id="municipio" formControlName="idMunicipio" [class.ng-invalid]="formPaso1.get('idMunicipio')?.invalid && (formPaso1.get('idMunicipio')?.dirty || formPaso1.get('idMunicipio')?.touched)" [ngClass]="{'select-placeholder': formPaso1.get('idMunicipio')?.value === '0'}">
+                  <option *ngFor="let m of opcionesMunicipio" [value]="m.valor">{{ m.label }}</option>
+                </select>
+                <small class="error-message" *ngIf="mostrarErrorPaso1('idMunicipio')">{{ obtenerMensajeErrorPaso1('idMunicipio') }}</small>
+              </div>
+              <div class="campo">
+                <label for="inicialesPx">Iniciales px</label>
+                <input id="inicialesPx" type="text" pInputText formControlName="iniciales" readonly />
+              </div>
+            </div>
+          </div>
+          <div class="seccion-formulario">
+            <h3 class="titulo-seccion">Responsable o cuidador</h3>
+            <div class="fila-campos">
+              <div class="campo">
+                <label for="responsableNombre">Nombre Completo</label>
+                <input id="responsableNombre" type="text" pInputText formControlName="nombreResponsable" [class.ng-invalid]="formPaso1.get('nombreResponsable')?.invalid && (formPaso1.get('nombreResponsable')?.dirty || formPaso1.get('nombreResponsable')?.touched)" placeholder="Nombre del responsable" />
+                <small class="error-message" *ngIf="mostrarErrorPaso1('nombreResponsable')">{{ obtenerMensajeErrorPaso1('nombreResponsable') }}</small>
+              </div>
+              <div class="campo">
+                <label for="responsableTelefono">Teléfono</label>
+                <input id="responsableTelefono" type="tel" pInputText formControlName="telefonoResponsable" [class.ng-invalid]="formPaso1.get('telefonoResponsable')?.invalid && (formPaso1.get('telefonoResponsable')?.dirty || formPaso1.get('telefonoResponsable')?.touched)" placeholder="10 dígitos" />
+                <small class="error-message" *ngIf="mostrarErrorPaso1('telefonoResponsable')">{{ obtenerMensajeErrorPaso1('telefonoResponsable') }}</small>
+              </div>
+              <div class="campo">
+                <label for="responsableCorreo">Correo</label>
+                <input id="responsableCorreo" type="email" pInputText formControlName="correoResponsable" [class.ng-invalid]="formPaso1.get('correoResponsable')?.invalid && (formPaso1.get('correoResponsable')?.dirty || formPaso1.get('correoResponsable')?.touched)" placeholder="correo@ejemplo.com" />
+                <small class="error-message" *ngIf="mostrarErrorPaso1('correoResponsable')">{{ obtenerMensajeErrorPaso1('correoResponsable') }}</small>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div *ngSwitchCase="1">
+        <form class="form-wizard" [formGroup]="formPaso2" (ngSubmit)="completarPaso2()">
+          <div class="seccion-formulario">
+            <h3 class="titulo-seccion">Institución</h3>
+            <div class="fila-campos">
+              <div class="campo">
+                <label for="institucion">Institución</label>
+                <select id="institucion" formControlName="idInstitucion" [class.ng-invalid]="mostrarErrorPaso2('idInstitucion')" [ngClass]="{'select-placeholder': formPaso2.get('idInstitucion')?.value === '0'}">
+                  <option *ngFor="let i of opcionesInstitucion" [value]="i.valor">{{ i.label }}</option>
+                </select>
+                <small class="error-message" *ngIf="mostrarErrorPaso2('idInstitucion')">{{ obtenerMensajeErrorPaso2('idInstitucion') }}</small>
+              </div>
+              <div class="campo">
+                <label for="sede">Sede</label>
+                <select id="sede" formControlName="idSede" [class.ng-invalid]="mostrarErrorPaso2('idSede')" [ngClass]="{'select-placeholder': formPaso2.get('idSede')?.value === '0'}">
+                  <option *ngFor="let s of opcionesSede" [value]="s.valor">{{ s.label }}</option>
+                </select>
+                <small class="error-message" *ngIf="mostrarErrorPaso2('idSede')">{{ obtenerMensajeErrorPaso2('idSede') }}</small>
+              </div>
+              <div class="campo">
+                <label for="hospital">Hospital</label>
+                <select id="hospital" formControlName="idHospital" [class.ng-invalid]="mostrarErrorPaso2('idHospital')" [ngClass]="{'select-placeholder': formPaso2.get('idHospital')?.value === '0'}">
+                  <option *ngFor="let h of opcionesHospital" [value]="h.valor">{{ h.label }}</option>
+                </select>
+                <small class="error-message" *ngIf="mostrarErrorPaso2('idHospital')">{{ obtenerMensajeErrorPaso2('idHospital') }}</small>
+              </div>
+            </div>
+            <div class="fila-campos">
+              <div class="campo">
+                <label for="clues">Clues</label>
+                <input id="clues" type="text" pInputText formControlName="clues" readonly />
+              </div>
+              <div class="campo">
+                <label for="ciudadHospital">Ciudad</label>
+                <input id="ciudadHospital" type="text" pInputText formControlName="ciudadHospital" readonly />
+              </div>
+              <div class="campo">
+                <label for="estadoHospital">Estado</label>
+                <input id="estadoHospital" type="text" pInputText formControlName="estadoHospital" readonly />
+              </div>
+            </div>
+            <div class="grid-formulario">
+              <div class="campo campo-completo">
+                <label for="direccionHospital">Dirección</label>
+                <input id="direccionHospital" type="text" pInputText formControlName="direccionHospital" readonly />
+              </div>
+              <div class="campo campo-completo" *ngIf="mostrarCodigoAutorizacionPaso2">
+                <label for="codigoAuthPaso2">Código de autorización</label>
+                <input id="codigoAuthPaso2" type="text" pInputText formControlName="codigoAutorizacion" maxlength="30" />
+              </div>
+            </div>
+          </div>
+          <div class="seccion-formulario">
+            <h3 class="titulo-seccion">Médico</h3>
+            <div class="fila-grid-12">
+              <div class="campo col-6">
+                <label for="medicoNombre">Nombre Médico</label>
+                <p-autoComplete
+                  inputId="medicoNombre"
+                  formControlName="medicoNombre"
+                  [appendTo]="'body'"
+                  [suggestions]="sugerenciasMedicos"
+                  (completeMethod)="filtrarMedicos($event)"
+                  (onSelect)="onMedicoSelect($event)"
+                  [dropdown]="true"
+                  [forceSelection]="true"
+                  [minLength]="1"
+                  placeholder="Buscar y seleccionar médico"
+                ></p-autoComplete>
+              </div>
+              <div class="campo col-6">
+                <label for="especialidadMedico">Especialidad</label>
+                <input id="especialidadMedico" type="text" pInputText formControlName="especialidadMedico" readonly />
+              </div>
+              <div class="campo col-6">
+                <label for="correoMedico">Correo</label>
+                <input id="correoMedico" type="email" pInputText formControlName="correoMedico" [class.ng-invalid]="mostrarErrorPaso2('correoMedico')" placeholder="Sin dato" />
+                <small class="error-message" *ngIf="mostrarErrorPaso2('correoMedico')">{{ obtenerMensajeErrorPaso2('correoMedico') }}</small>
+              </div>
+              <div class="campo col-6">
+                <label for="telefonoMedico">Teléfono</label>
+                <input id="telefonoMedico" type="tel" pInputText formControlName="telefonoMedico" [class.ng-invalid]="mostrarErrorPaso2('telefonoMedico')" placeholder="Sin dato" />
+                <small class="error-message" *ngIf="mostrarErrorPaso2('telefonoMedico')">{{ obtenerMensajeErrorPaso2('telefonoMedico') }}</small>
+              </div>
+            </div>
+          </div>
+          <div class="seccion-formulario">
+            <h3 class="titulo-seccion">Tratamiento</h3>
+            <div class="fila-grid-12">
+              <div class="campo col-6">
+                <label for="patologia">Patología</label>
+                <p-autoComplete
+                  inputId="patologia"
+                  formControlName="patologiaNombre"
+                  [appendTo]="'body'"
+                  [suggestions]="sugerenciasPatologia"
+                  (completeMethod)="filtrarPatologia($event)"
+                  (onSelect)="onPatologiaSelect($event)"
+                  [dropdown]="true"
+                  [forceSelection]="false"
+                  placeholder="Buscar/seleccionar patología"
+                ></p-autoComplete>
+                <small class="error-message" *ngIf="mostrarErrorPaso2('idPatologia')">{{ obtenerMensajeErrorPaso2('idPatologia') }}</small>
+              </div>
+              <div class="campo col-6">
+                <label for="molecula">Molécula</label>
+                <p-autoComplete
+                  inputId="molecula"
+                  formControlName="moleculaNombre"
+                  [appendTo]="'body'"
+                  [suggestions]="sugerenciasMolecula"
+                  (completeMethod)="filtrarMolecula($event)"
+                  (onSelect)="onMoleculaSelect($event)"
+                  [dropdown]="true"
+                  [forceSelection]="false"
+                  placeholder="Buscar/seleccionar molécula"
+                ></p-autoComplete>
+                <small class="error-message" *ngIf="mostrarErrorPaso2('idMolecula')">{{ obtenerMensajeErrorPaso2('idMolecula') }}</small>
+              </div>
+              <div class="campo col-6">
+                <label for="tipoPersona">Tipo Persona</label>
+                <p-autoComplete
+                  inputId="tipoPersona"
+                  formControlName="tipoPersonaNombre"
+                  [appendTo]="'body'"
+                  [suggestions]="sugerenciasTipoPersona"
+                  (completeMethod)="filtrarTipoPersona($event)"
+                  (onSelect)="onTipoPersonaSelect($event)"
+                  [dropdown]="true"
+                  [forceSelection]="false"
+                  placeholder="Buscar/seleccionar tipo de persona"
+                ></p-autoComplete>
+                <small class="error-message" *ngIf="mostrarErrorPaso2('idTipoPersona')">{{ obtenerMensajeErrorPaso2('idTipoPersona') }}</small>
+              </div>
+              <div class="campo col-6">
+                <label for="perfil">Perfil</label>
+                <p-autoComplete
+                  inputId="perfil"
+                  formControlName="perfilNombre"
+                  [appendTo]="'body'"
+                  [suggestions]="sugerenciasPerfil"
+                  (completeMethod)="filtrarPerfil($event)"
+                  (onSelect)="onPerfilSelect($event)"
+                  [dropdown]="true"
+                  [forceSelection]="false"
+                  placeholder="Buscar/seleccionar perfil"
+                ></p-autoComplete>
+                <small class="error-message" *ngIf="mostrarErrorPaso2('idPerfil')">{{ obtenerMensajeErrorPaso2('idPerfil') }}</small>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div *ngSwitchDefault>
+        <p>Contenido del paso {{ pasoActual + 1 }}</p>
+      </div>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="botones-modal">
+      <button pButton type="button" label="Cancelar" class="p-button-text" icon="pi pi-times" (click)="cerrar()"></button>
+      <button *ngIf="pasoActual === 0" pButton type="button" [label]="enviandoPaso1 ? 'Enviando...' : 'Continuar'" [icon]="enviandoPaso1 ? 'pi pi-spinner pi-spin' : 'pi pi-arrow-right'"
+              [disabled]="enviandoPaso1 || formPaso1.invalid"
+              (click)="completarPaso1()"></button>
+      <button *ngIf="pasoActual === 1" pButton type="button" label="Continuar" icon="pi pi-arrow-right"
+              [disabled]="formPaso2.invalid"
+              (click)="completarPaso2()"></button>
+    </div>
+  </ng-template>
+</p-dialog>

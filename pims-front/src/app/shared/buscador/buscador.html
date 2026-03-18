@@ -14,9 +14,23 @@
       </ng-container>
     </div>
     <div class="buscador-acciones p-mt-3 p-d-flex p-jc-end">
+      <ng-container *ngIf="mostrarPasosAccion && isArray(pasosAccion) && pasosAccion.length > 0">
+        <ng-container *ngFor="let paso of pasosAccion; let i = index">
+        <button 
+          pButton 
+          type="button" 
+          [label]="paso.label" 
+          [icon]="paso.icon || 'pi pi-circle'" 
+          class="p-mr-2" 
+          [disabled]="isPasoDisabled(i)"
+          (click)="onPasoAccion(i)">
+        </button>
+        </ng-container>
+      </ng-container>
       <button pButton type="submit" label="Buscar" icon="pi pi-search" class="p-mr-2"></button>
       <button pButton type="button" label="Limpiar" icon="pi pi-times" class="p-mr-2" (click)="onLimpiar()"></button>
       <button *ngIf="mostrarNuevo" pButton type="button" [label]="tituloNuevo" icon="pi pi-user-plus" (click)="onNuevo()"></button>
+      <button *ngIf="mostrarAccionSecundaria" pButton type="button" [label]="tituloAccionSecundaria" [icon]="iconoAccionSecundaria" class="p-ml-2" (click)="onAccionSecundaria()"></button>
     </div>
   </form>
 </p-card>

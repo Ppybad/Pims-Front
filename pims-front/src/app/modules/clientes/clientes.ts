@@ -6,11 +6,16 @@ import { BuscadorBaseService, ConfiguracionBuscador, EstadoBuscador } from '../.
 import { BusquedaClientesRequest } from '../../core/interfaces/clientes-busqueda.interface';
 import { CombosService, OpcionCombo } from '../../core/services/combos.service';
 import { ModalClienteComponent } from '../../shared/modals/cliente/modal-cliente';
+import { ModalAccionSecundariaComponent } from '../../shared/modals/accion-secundaria/modal-accion-secundaria';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-clientes',
   standalone: true,
-  imports: [CommonModule, BuscadorComponent, ModalClienteComponent],
+  imports: [CommonModule, BuscadorComponent, ModalClienteComponent, ModalAccionSecundariaComponent, DialogModule, ButtonModule, InputTextModule, ReactiveFormsModule],
   templateUrl: './clientes.html',
   styleUrls: ['./clientes.scss']
 })
@@ -92,6 +97,9 @@ export class Clientes implements OnInit {
   clienteSeleccionado: Cliente | null = null;
   clienteIdSeleccionado: string | number | null = null;
   modoModalCliente: 'crear' | 'editar' = 'crear';
+  
+  // Estado del modal secundario
+  mostrarModalSecundario: boolean = false;
 
   // Propiedades para compatibilidad con el template
   get clientes(): Cliente[] {
@@ -461,6 +469,14 @@ export class Clientes implements OnInit {
     this.clienteSeleccionado = null;
     this.clienteIdSeleccionado = null;
     this.mostrarModalCliente = true;
+  }
+  
+  // Abrir modal secundario
+  abrirModalSecundario() {
+    this.mostrarModalSecundario = true;
+  }
+  cerrarModalSecundario() {
+    this.mostrarModalSecundario = false;
   }
 
   // Handlers del modal
