@@ -1,5 +1,10 @@
 import { Injectable } from '@angular/core';
-import { httpRequest, httpPost, HttpResponse } from '../utils/http-utils';
+import { BuscadorBaseService, ConfiguracionBuscador, EstadoBuscador } from './buscador-base.service';
+import { ClientesApiService } from './clientes-api.service';
+import { OpcionCombo, CombosService } from './combos.service';
+import { NotificationService } from './notification.service';
+import { ClienteBackendDTO, ClienteBusquedaRequest, ClienteForm, ClienteListadoItem } from '../interfaces/cliente.model';
+import { mapClienteBackendToForm, mapClienteFormToBackend, mapRespuestaClientesToListado } from '../utils/clientes-mapper.util';
 
 export interface Cliente {
   idPaciente: string;
@@ -13,8 +18,6 @@ export interface Cliente {
   cAvisoPrivacidad: string;
   IdPerfil: string;
   perfilDes: string;
-  
-  // Propiedades Estandarizadas (CamelCase)
   nombre?: string;
   apellidoPaterno?: string;
   apellidoMaterno?: string;
@@ -27,8 +30,6 @@ export interface Cliente {
   idEstado?: string;
   idMunicipio?: string;
   iniciales?: string;
-  
-  // Institución
   idInstitucion?: string;
   idSede?: string;
   idHospital?: string;
@@ -37,15 +38,11 @@ export interface Cliente {
   estadoInstitucion?: string;
   direccion?: string;
   codigoAutorizacion?: string;
-  
-  // Médico
   nombreMedico?: string;
   idMedico?: string;
   especialidadMedico?: string;
   correoMedico?: string;
   telefonoMedico?: string;
-  
-  // Tratamiento
   patologia?: string;
   molecula?: string;
   idPatologia?: string;
@@ -55,8 +52,6 @@ export interface Cliente {
   perfil?: string;
   nombrePerfil?: string;
   idPerfil?: string;
-  
-  // Campos Dinámicos
   clasificacionRadios?: string;
   fechaFolioAprobacion?: string;
   fechaInicioTratamiento?: string;
@@ -78,13 +73,9 @@ export interface Cliente {
   dosificacion?: string;
   otraDosificacion?: string;
   esPediatrico?: string;
-  
-  // Diagnósticos GIL
   diagnosticoGil?: string;
   idDiagnosticoGil?: string;
   primeraVezEm?: string;
-  
-  // Oncología
   diagnosticoOncologia?: string;
   idDiagnosticoOncologia?: string;
   resultadoQ?: string;
@@ -95,23 +86,16 @@ export interface Cliente {
   idTratamientoOncologia?: string;
   dosisOncologia?: string;
   tabletasPorDia?: string;
-  
-  // Clasificaciones
   bndResometimiento?: boolean;
   clasificaciones?: string;
   fechaClasificacion?: string;
   clasificacionClinica?: string;
-  
-  // Contacto
   esContactable?: string;
   nombreResponsable?: string;
   telefonoResponsable?: string;
   correoResponsable?: string;
-  
-  // Extras
   confirmacionAvisoPrivacidad?: string;
   avisoPrivacidad?: string;
-
   [key: string]: any;
 }
 
@@ -119,108 +103,154 @@ export interface Cliente {
   providedIn: 'root'
 })
 export class ClientesService {
+  private readonly endpointBuscador = '/PIMS/RegistroProspecto?bnd=3';
 
-  private readonly endpoint = '/api/clientes';
+  constructor(
+    private api: ClientesApiService,
+    private buscadorBase: BuscadorBaseService,
+    private combosService: CombosService
+  ) {}
 
-  /**
-   * Guardar Cliente (POST /Cliente)
-   * Replica el comportamiento legacy de enviar formData como x-www-form-urlencoded
-   */
-  async guardarCliente(payload: any): Promise<any> {
+  obtenerConfiguracionBuscador(): ConfiguracionBuscador {
+    const config: ConfiguracionBuscador = {
+      endpoint: this.endpointBuscador,
+      limit: 10,
+      useFormData: true,
+      procesarRespuesta: (data: any): ClienteListadoItem[] => mapRespuestaClientesToListado(data),
+      obtenerTotal: (data: any) => {
+        const total = data.total || data.totalRegistros || 0;
+        return typeof total === 'string' ? parseInt(total, 10) : total;
+      }
+    };
+    return config;
+  }
+
+  async buscarClientes(estado: EstadoBuscador, filtros: ClienteBusquedaRequest): Promise<{ success: boolean; error?: string }> {
+    const config = this.obtenerConfiguracionBuscador();
+    const resultado = await this.buscadorBase.ejecutarBusqueda(config, estado, filtros);
+    if (!resultado.success && resultado.error) {
+      NotificationService.toastError(resultado.error, 'Error al buscar clientes');
+    }
+    return resultado;
+  }
+
+  async cambiarPagina(estado: EstadoBuscador, delta: number): Promise<{ success: boolean; error?: string }> {
+    const config = this.obtenerConfiguracionBuscador();
+    const resultado = await this.buscadorBase.cambiarPagina(config, estado, delta);
+    if (!resultado.success && resultado.error) {
+      NotificationService.toastError(resultado.error, 'Error al cambiar página de clientes');
+    }
+    return resultado;
+  }
+
+  async obtenerClienteFormPorId(idPaciente: string): Promise<ClienteForm | null> {
     try {
-      console.log('💾 Guardando cliente en /PIMS/Cliente...', payload);
-      // useFormData = true para enviar como application/x-www-form-urlencoded
-      const response = await httpPost<any>('/PIMS/Cliente', payload, undefined, true);
-      return response;
+      const response = await this.api.obtenerPorId(idPaciente);
+      if (response.success && response.data && response.data.data && Array.isArray(response.data.data) && response.data.data.length > 0) {
+        const dto: ClienteBackendDTO = response.data.data[0];
+        return mapClienteBackendToForm(dto);
+      }
+      NotificationService.toastError('No se encontraron datos del cliente', 'Clientes');
+      return null;
     } catch (error) {
-      console.error('❌ Error al guardar cliente:', error);
-      return { success: false, msg: 'Error de conexión con el servidor' };
+      NotificationService.toastError(String(error), 'Error al cargar cliente');
+      return null;
     }
   }
 
-  /**
-   * Obtener cliente por ID
-   */
-  async obtenerCliente(idCliente: string): Promise<HttpResponse<Cliente>> {
+  async guardarCliente(formOrPayload: ClienteForm | any, idPaciente?: string, visibilidad?: Record<string, boolean>): Promise<any> {
+    if (this.esClienteForm(formOrPayload)) {
+      try {
+        const dto = mapClienteFormToBackend(formOrPayload, idPaciente, visibilidad);
+        const tieneId = !!idPaciente;
+        const response = tieneId ? await this.api.actualizar(dto) : await this.api.crear(dto);
+        if (response.success) {
+          NotificationService.toastSuccess(tieneId ? 'Cliente actualizado correctamente' : 'Cliente creado correctamente', 'Clientes');
+          return response;
+        }
+        NotificationService.toastError(response.error || response.message || 'Error al guardar cliente', 'Clientes');
+        return response;
+      } catch (error) {
+        NotificationService.toastError(String(error), 'Error al guardar cliente');
+        return { success: false, error: String(error) };
+      }
+    }
     try {
-      const response = await httpRequest<Cliente>({
-        endpoint: `${this.endpoint}/${idCliente}`,
-        method: 'GET'
-      });
-
+      const response = await this.api.crear(formOrPayload as ClienteBackendDTO);
+      if (!response.success) {
+        NotificationService.toastError(response.error || response.message || 'Error al guardar cliente', 'Clientes');
+      }
       return response;
-
     } catch (error) {
-      console.error('Error en obtenerCliente:', error);
-      return {
-        success: false,
-        error: String(error)
-      };
+      NotificationService.toastError(String(error), 'Error al guardar cliente');
+      return { success: false, error: String(error) };
     }
   }
 
-  /**
-   * Crear nuevo cliente
-   */
-  async crearCliente(cliente: Omit<Cliente, 'idCliente'>): Promise<HttpResponse<Cliente>> {
+  async eliminarCliente(idPaciente: string): Promise<any> {
     try {
-      const response = await httpRequest<Cliente>({
-        endpoint: this.endpoint,
-        method: 'POST',
-        body: cliente
-      });
-
+      const response = await this.api.eliminar(idPaciente);
+      if (response.success) {
+        NotificationService.toastSuccess('Cliente eliminado correctamente', 'Clientes');
+      } else {
+        NotificationService.toastError(response.error || response.message || 'Error al eliminar cliente', 'Clientes');
+      }
       return response;
-
     } catch (error) {
-      console.error('Error en crearCliente:', error);
-      return {
-        success: false,
-        error: String(error)
-      };
+      NotificationService.toastError(String(error), 'Error al eliminar cliente');
+      return { success: false, error: String(error) };
     }
   }
 
-  /**
-   * Actualizar cliente existente
-   */
-  async actualizarCliente(idCliente: string, cliente: Partial<Cliente>): Promise<HttpResponse<Cliente>> {
-    try {
-      const response = await httpRequest<Cliente>({
-        endpoint: `${this.endpoint}/${idCliente}`,
-        method: 'PUT',
-        body: cliente
-      });
-
-      return response;
-
-    } catch (error) {
-      console.error('Error en actualizarCliente:', error);
-      return {
-        success: false,
-        error: String(error)
-      };
-    }
+  async cargarHospitales(): Promise<OpcionCombo[]> {
+    return this.combosService.cargarHospitales();
   }
 
-  /**
-   * Eliminar cliente
-   */
-  async eliminarCliente(idCliente: string): Promise<HttpResponse<any>> {
-    try {
-      const response = await httpRequest<any>({
-        endpoint: `${this.endpoint}/${idCliente}`,
-        method: 'DELETE'
-      });
+  async cargarMoleculas(): Promise<OpcionCombo[]> {
+    return this.combosService.cargarMoleculas();
+  }
 
-      return response;
+  async cargarVigenciaFolio(): Promise<OpcionCombo[]> {
+    return this.combosService.cargarVigenciaFolio();
+  }
 
-    } catch (error) {
-      console.error('Error en eliminarCliente:', error);
-      return {
-        success: false,
-        error: String(error)
-      };
-    }
+  async cargarFrecuenciaAplicacion(): Promise<OpcionCombo[]> {
+    return this.combosService.cargarFrecuenciaAplicacion();
+  }
+
+  async cargarPresentacionMedicamento(): Promise<OpcionCombo[]> {
+    return this.combosService.cargarPresentacionMedicamento();
+  }
+
+  async cargarFrascosMedicamentos(): Promise<OpcionCombo[]> {
+    return this.combosService.cargarFrascosMedicamentos();
+  }
+
+  async cargarJeringaPrellenada(): Promise<OpcionCombo[]> {
+    return this.combosService.cargarJeringaPrellenada();
+  }
+
+  async cargarDiagnostico(patologiaId?: string): Promise<OpcionCombo[]> {
+    return this.combosService.cargarDiagnostico(patologiaId);
+  }
+
+  async cargarClasificacionClinica(): Promise<OpcionCombo[]> {
+    return this.combosService.cargarClasificacionClinica();
+  }
+
+  async cargarTratamientos(): Promise<OpcionCombo[]> {
+    return this.combosService.cargarTratamientos();
+  }
+
+  async cargarTipoPersonaPorPatologiaYMolecula(patologia: string, molecula: string, tipoPer: string = '0'): Promise<OpcionCombo[]> {
+    return this.combosService.cargarTipoPersonaPorPatologiaYMolecula(patologia, molecula, tipoPer);
+  }
+
+  async cargarPerfilesPorPatologiaMoleculaTipo(patologia: string, molecula: string, tipoPer: string): Promise<OpcionCombo[]> {
+    return this.combosService.cargarPerfilesPorPatologiaMoleculaTipo(patologia, molecula, tipoPer);
+  }
+
+  private esClienteForm(value: any): value is ClienteForm {
+    return value && typeof value === 'object' && 'nombre' in value && 'apellidoPaterno' in value && 'apellidoMaterno' in value;
   }
 }

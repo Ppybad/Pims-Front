@@ -22,7 +22,7 @@ export class ModalAccionSecundariaComponent implements OnInit {
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() cerrarModal = new EventEmitter<void>();
 
-  pasoActual: number = 1;
+  pasoActual: number = 0;
   pasosBuscador: { label: string; icon?: string }[] = [
     { label: 'Paso 1', icon: 'pi pi-play' },
     { label: 'Paso 2', icon: 'pi pi-forward' },
@@ -58,7 +58,9 @@ export class ModalAccionSecundariaComponent implements OnInit {
   mostrarCodigoAutorizacionPaso2: boolean = false;
 
   enviandoPaso1: boolean = false;
-  endpointPaso1: string = '/PIMS/Cliente';
+  endpointPaso: string = '/PIMS_PROD/Cliente';
+  enviandoPasos: { [key: number]: boolean } = {};
+  pasosEnvioConfig: { [key: number]: { form: FormGroup; endpoint: string; bandera?: number } } = {};
 
   constructor(
     private fb: FormBuilder,
@@ -116,6 +118,7 @@ export class ModalAccionSecundariaComponent implements OnInit {
       tipoPersonaNombre: [''],
       perfilNombre: ['']
     });
+    this.pasosEnvioConfig[0] = { form: this.formPaso1, endpoint: this.endpointPaso };
   }
 
   async ngOnInit() {
@@ -299,7 +302,7 @@ export class ModalAccionSecundariaComponent implements OnInit {
     if (index === 0) {
       this.formPaso1.markAllAsTouched();
       if (this.formPaso1.invalid) return;
-      this.enviarPaso1().then((ok) => {
+      this.enviarPaso(0).then((ok) => {
         if (!ok) return;
         this.pasosCompletadosModal[index] = true;
         this.pasoActual = Math.min(this.pasoActual + 1, this.pasosBuscador.length - 1);
@@ -317,7 +320,8 @@ export class ModalAccionSecundariaComponent implements OnInit {
       this.notification.error('Campos inválidos', errores.join('\n'));
       return;
     }
-    this.enviarPaso1().then((ok) => {
+    const bandera = 62;
+    this.enviarPaso(0, { bandera }).then((ok) => {
       if (!ok) return;
       this.pasosCompletadosModal[0] = true;
       this.pasoActual = 1;
@@ -337,12 +341,20 @@ export class ModalAccionSecundariaComponent implements OnInit {
   }
 
 
-  private async enviarPaso1(): Promise<boolean> {
+  private async enviarPaso(index: number, overrides?: { form?: FormGroup; endpoint?: string; bandera?: number }): Promise<boolean> {
     try {
-      if (this.enviandoPaso1) return false;
-      this.enviandoPaso1 = true;
-      const payload = construirPayloadDesdeForm(this.formPaso1, 62);
-      const endpoint = this.endpointPaso1;
+      if (this.enviandoPasos[index]) return false;
+      this.enviandoPasos[index] = true;
+      const cfg = this.pasosEnvioConfig[index] || {};
+      const form = overrides?.form ?? cfg.form;
+      const endpoint = overrides?.endpoint ?? cfg.endpoint;
+      const bandera = overrides?.bandera ?? cfg.bandera;
+      alert(bandera);
+      if (!form || !endpoint || bandera === undefined) {
+        this.notification.toastError('Paso no configurado');
+        return false;
+      }
+      const payload = construirPayloadDesdeForm(form, bandera);
       const resp = await httpPost<any>(endpoint, payload, undefined, true);
       if (resp && resp.data !== undefined) {
         const normalize = (v: any) => {
@@ -374,7 +386,7 @@ export class ModalAccionSecundariaComponent implements OnInit {
       this.notification.error('Error', String(e));
       return false;
     } finally {
-      this.enviandoPaso1 = false;
+      this.enviandoPasos[index] = false;
     }
   }
 

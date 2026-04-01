@@ -31,6 +31,7 @@ export class Dashboard {
   transactions: any[];
   walletData: any[];
   error = '';
+  endpoint = '/PIMS/';
 
   constructor(private auth: Auth, private router: Router) {
     this.initChartData();
@@ -89,7 +90,7 @@ export class Dashboard {
 
   async validarDatos() {
      const result = await httpPost(
-      '/PIMS/Cliente',
+      this.endpoint + 'Cliente',
       { bnd: 46 },
       undefined, // headers por defecto
       true // useFormData = true para application/x-www-form-urlencoded
@@ -106,7 +107,7 @@ export class Dashboard {
   }
 
   initChartData() {
-    this.validarDatos();
+    // this.validarDatos();
     const documentStyle = getComputedStyle(document.documentElement);
     const textColor = documentStyle.getPropertyValue('--text-color') || '#495057';
     const textColorSecondary = documentStyle.getPropertyValue('--text-color-secondary') || '#6c757d';

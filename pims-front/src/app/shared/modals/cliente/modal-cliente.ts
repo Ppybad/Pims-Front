@@ -10,7 +10,8 @@ import { AutoCompleteModule } from 'primeng/autocomplete';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { Cliente, ClientesService } from '../../../core/services/clientes.service';
 import { CombosService, OpcionCombo } from '../../../core/services/combos.service';
-
+import { ClienteForm } from '../../../core/interfaces/cliente.model';
+import { reglasNegocioCliente, calcularEdad, calcularIniciales, sumarMeses, visibilidadToControlMap as visibilidadToControlMapDef } from '../../../core/utils/cliente-reglas.util';
 import { NotificationService } from '../../../core/services/notification.service';
 
 @Component({
@@ -62,11 +63,10 @@ export class ModalClienteComponent implements OnInit, OnChanges {
   cargandoTipoPersona: boolean = false;
   cargandoPerfil: boolean = false;
 
-  // Control de visibilidad de campos dinámicos
   visibilidad: { [key: string]: boolean } = {
     campoPerfil2: false, // Clasificación (Radios)
     divFechaFolioAprobacion: false,
-    divFechaTratamiento: false,
+    divFechaInicioTratamiento: false,
     divVigenciaFolio: false,
     divFechaConfirmacionDx: false,
     divFechaVigencia: false,
@@ -112,87 +112,7 @@ export class ModalClienteComponent implements OnInit, OnChanges {
   opcionesClasificaciones: OpcionCombo[] = [{ valor: '0', label: '-- seleccione --' }];
   opcionesClasificacionClinica: OpcionCombo[] = [{ valor: '0', label: '-- seleccione --' }];
 
-  // Definición de reglas de negocio
-  // Estructura: clave = "moleculaId_patologiaId_tipoPersonaId" (o parciales si aplica)
-  // Valor = lista de campos a mostrar
-  private reglasNegocio: { [key: string]: string[] } = {
-    // Caso: Paciente, Leucemia Meloide Cronica y Tasigna (mol=3, pat=2, tipo=27)
-    '3_2_27': ['divFechaConfirmacionDx', 'divFechaTratamiento', 'divTorreControl', 'divFechaFolioAprobacion', 'divVigenciaFolio', 'divFechaVigencia', 'divDosificacion'],
-    
-    // Caso: Propecto, Leucemia Meloide Cronica y Tasigna (mol=3, pat=2, tipo=28)
-    '3_2_28': ['campoPerfil2'], // Clasificación
-    
-    // Caso: mol=4, pat=2, tipo=27
-    '4_2_27': ['divVigenciaFolio', 'divDosificacion'],
-    
-    // Caso: mol=10, pat=2, tipo=27
-    '10_2_27': [], // Se maneja en aplicarLogicaAdicional por complejidad de Institución
-    
-    // Caso: mol=10, pat=2, tipo=28
-    '10_2_28': ['campoPerfil2'],
-    
-    // Caso: mol=5, pat=3, tipo=27
-    '5_3_27': ['divFechaTratamiento', 'divFechaConfirmacionDx'],
-    
-    // Caso: mol=5, pat=4, tipo=27
-    '5_4_27': ['divFechaTratamiento', 'divFechaConfirmacionDx'],
-    
-    // Caso: mol=5, pat=4, tipo=28
-    '5_4_28': [], // Se maneja en aplicarLogicaAdicional
-    
-    // Caso: mol=6, pat=5, tipo=27
-    '6_5_27': ['divFechaConfirmacionDx', 'divFechaTratamiento', 'divTorreControl', 'divFechaSometimiento', 'divFechaFolioAprobacion', 'divVigenciaFolio', 'divFechaVigencia'],
-    
-    // Caso: mol=6, pat=5, tipo=28
-    '6_5_28': [], // Se maneja en aplicarLogicaAdicional
-    
-    // Caso: mol=7, pat=6, tipo=27
-    '7_6_27': ['divFechaTratamiento', 'divFechaConfirmacionDx'],
-    
-    // Caso: mol=7, pat=6, tipo=28
-    '7_6_28': [], // Se maneja en aplicarLogicaAdicional
-    
-    // Caso: mol=1, pat=10, tipo=27 (comentado en original, pero estructura lista)
-    '1_10_27': [], 
-    
-    // Caso: mol=1, pat=[8,9,11,24,25], tipo=27
-    '1_8_27': ['divFechaTratamiento', 'divFechaConfirmacionDx', 'divDosificacion'],
-    '1_9_27': ['divFechaTratamiento', 'divFechaConfirmacionDx', 'divDosificacion'],
-    '1_11_27': ['divFechaTratamiento', 'divFechaConfirmacionDx', 'divDosificacion'],
-    '1_24_27': ['divFechaTratamiento', 'divFechaConfirmacionDx', 'divDosificacion'],
-    '1_25_27': ['divFechaTratamiento', 'divFechaConfirmacionDx', 'divDosificacion'],
-    
-    // Caso: mol=1, pat=[8,10], tipo=28
-    '1_8_28': [], // Se maneja en aplicarLogicaAdicional
-    '1_10_28': [], // Se maneja en aplicarLogicaAdicional
-    
-    // Caso: mol=11, pat=16, tipo=27
-    '11_16_27': ['bloqueCamposSeleccionadosGIL', 'divFechaTratamiento', 'divFechaConfirmacionDx', 'divVigenciaFolio', 'divFechaFolioAprobacion', 'divTorreControl', 'divFechaVigencia', 'divDosificacion'],
-    
-    // Caso: mol=11, pat=16, tipo=28
-    '11_16_28': ['bloqueCamposSeleccionadosGIL', 'divFolioCuponPruebas', 'divDosificacion'],
-    
-    // Caso: mol=12, pat=[17..23], tipo=27
-    '12_17_27': ['divFechaFolioAprobacion', 'divFechaTratamiento', 'divVigenciaFolio', 'divFechaVigencia', 'divFechaSometimiento', 'divTorreControl', 'divFrecuaneciaAplicacion', 'divDosificacion', 'divPacientePediatrico'],
-    '12_18_27': ['divFechaFolioAprobacion', 'divFechaTratamiento', 'divVigenciaFolio', 'divFechaVigencia', 'divFechaSometimiento', 'divTorreControl', 'divFrecuaneciaAplicacion', 'divDosificacion', 'divPacientePediatrico'],
-    '12_19_27': ['divFechaFolioAprobacion', 'divFechaTratamiento', 'divVigenciaFolio', 'divFechaVigencia', 'divFechaSometimiento', 'divTorreControl', 'divFrecuaneciaAplicacion', 'divDosificacion', 'divPacientePediatrico'],
-    '12_20_27': ['divFechaFolioAprobacion', 'divFechaTratamiento', 'divVigenciaFolio', 'divFechaVigencia', 'divFechaSometimiento', 'divTorreControl', 'divFrecuaneciaAplicacion', 'divDosificacion', 'divPacientePediatrico'],
-    '12_21_27': ['divFechaFolioAprobacion', 'divFechaTratamiento', 'divVigenciaFolio', 'divFechaVigencia', 'divFechaSometimiento', 'divTorreControl', 'divFrecuaneciaAplicacion', 'divDosificacion', 'divPacientePediatrico'],
-    '12_22_27': ['divFechaFolioAprobacion', 'divFechaTratamiento', 'divVigenciaFolio', 'divFechaVigencia', 'divFechaSometimiento', 'divTorreControl', 'divFrecuaneciaAplicacion', 'divDosificacion', 'divPacientePediatrico'],
-    '12_23_27': ['divFechaFolioAprobacion', 'divFechaTratamiento', 'divVigenciaFolio', 'divFechaVigencia', 'divFechaSometimiento', 'divTorreControl', 'divFrecuaneciaAplicacion', 'divDosificacion', 'divPacientePediatrico'],
-    
-    // Caso: mol=12, pat=[17..23], tipo=28
-    '12_17_28': ['divPrimeraInmunoDerma'],
-    '12_18_28': ['divPrimeraInmunoDerma'],
-    '12_19_28': ['divPrimeraInmunoDerma'],
-    '12_20_28': ['divPrimeraInmunoDerma'],
-    '12_21_28': ['divPrimeraInmunoDerma'],
-    '12_22_28': ['divPrimeraInmunoDerma'],
-    '12_23_28': ['divPrimeraInmunoDerma'],
-    
-    // Caso: mol=13, pat=2, tipo=27
-    '13_2_27': ['divDosificacion', 'divVigenciaFolio']
-  };
+  reglasNegocio: { [key: string]: string[] } = reglasNegocioCliente;
 
   constructor(private fb: FormBuilder, private combosService: CombosService, private cd: ChangeDetectorRef, private clientesService: ClientesService, private notification: NotificationService) {
     const telefonoRegex = /^\d{10}$/;
@@ -326,15 +246,17 @@ export class ModalClienteComponent implements OnInit, OnChanges {
     const fechaCtrl = this.formularioCliente.get('fechaNacimiento');
     const edadCtrl = this.formularioCliente.get('edad');
     fechaCtrl?.valueChanges.subscribe((val: string) => {
-      const edad = this.calcularEdad(val);
-      edadCtrl?.setValue(edad, { emitEvent: false });
+      const edad = calcularEdad(val);
+      this.formularioCliente.patchValue({ edad }, { emitEvent: false });
     });
 
     // Iniciales PX: se calculan a partir de nombre y apellidos
-    const inicialesCtrl = this.formularioCliente.get('iniciales');
     const actualizarIniciales = () => {
-      const valor = this.calcularIniciales();
-      inicialesCtrl?.setValue(valor, { emitEvent: false });
+      const nombre = String(this.formularioCliente.get('nombre')?.value || '');
+      const apellidoPaterno = String(this.formularioCliente.get('apellidoPaterno')?.value || '');
+      const apellidoMaterno = String(this.formularioCliente.get('apellidoMaterno')?.value || '');
+      const valor = calcularIniciales(nombre, apellidoPaterno, apellidoMaterno);
+      this.formularioCliente.patchValue({ iniciales: valor }, { emitEvent: false });
     };
     ['nombre', 'apellidoPaterno', 'apellidoMaterno'].forEach((campo) => {
       this.formularioCliente.get(campo)?.valueChanges.subscribe(() => actualizarIniciales());
@@ -561,139 +483,8 @@ export class ModalClienteComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['visible'] && this.visible) {
-      if (this.modo === 'editar' && this.clienteData) {
-        console.log('📝 Editando cliente, cargando datos...', this.clienteData);
-        this.formularioCliente.patchValue({
-          // Información persona
-          nombre: this.clienteData.nombre || '',
-          apellidoPaterno: this.clienteData.apellidoPaterno || '',
-          apellidoMaterno: this.clienteData.apellidoMaterno || '',
-          fechaNacimiento: this.clienteData.fechaNacimiento || '',
-          edad: this.calcularEdad(this.clienteData.fechaNacimiento || ''), // Recalcular edad
-          sexo: this.clienteData.genero || '',
-          correo: this.clienteData.correo || '',
-          telefono: this.clienteData.telefono || '',
-          celular: this.clienteData.celular || '',
-          idEstado: this.clienteData.idEstado || '0',
-          idMunicipio: this.clienteData.idMunicipio || '0',
-          iniciales: this.clienteData.iniciales || '',
-
-          // Institución
-          idInstitucion: this.clienteData.idInstitucion || '0',
-          idSede: this.clienteData.idSede || '0',
-          idHospital: this.clienteData.idHospital || '0',
-          clues: this.clienteData.clues || '',
-          ciudad: this.clienteData.ciudadInst || '',
-          estadoInstitucion: this.clienteData.estadoInstitucion || '',
-          direccion: this.clienteData.direccion || '',
-          codigoAutorizacion: this.clienteData.codigoAutorizacion || '',
-
-          // Médico
-          nombreMedico: this.clienteData.nombreMedico || '',
-          idMedico: this.clienteData.idMedico || '',
-          especialidadMedico: this.clienteData.especialidadMedico || '',
-          correoMedico: this.clienteData.correoMedico || '',
-          telefonoMedico: this.clienteData.telefonoMedico || '',
-
-          // Tratamiento
-          patologia: this.clienteData.patologia || '',
-          idPatologia: this.clienteData.idPatologia || '',
-          molecula: this.clienteData.molecula || '',
-          idMolecula: this.clienteData.idMolecula || '',
-          tipoPersona: this.clienteData.tipoPersona || '',
-          idTipoPersona: this.clienteData.idTipoPersona || '',
-          perfil: this.clienteData.perfil || '',
-          idPerfil: this.clienteData.idPerfil || '',
-          nombrePerfil: this.clienteData.nombrePerfil || '',
-
-          // Campos Dinámicos
-          clasificacionRadios: this.clienteData.clasificacionRadios || '',
-          fechaFolioAprobacion: this.clienteData.fechaFolioAprobacion || '',
-          fechaInicioTratamiento: this.clienteData.fechaInicioTratamiento || '',
-          vigenciaFolio: this.clienteData.vigenciaFolio || '0',
-          fechaDiagnostico: this.clienteData.fechaDiagnostico || '',
-          fechaVigencia: this.clienteData.fechaVigencia || '',
-          torreControl: this.clienteData.torreControl || '',
-          folioCupon: this.clienteData.folioCupon || '',
-          fechaFolioReceta: this.clienteData.fechaFolioReceta || '',
-          fechaSometimiento: this.clienteData.fechaSometimiento || '',
-          folioPepmae: this.clienteData.folioPepmae || '',
-          primeraVezInmuno: (this.clienteData['primeraVezInmunoDerma'] || this.clienteData['primeraVezInmuno'] || ''),
-          medicamentoPrevio: this.clienteData.medicamentoPrevio || '',
-          frecuenciaAplicacion: this.clienteData.frecuenciaAplicacion || '0',
-          idPresentacionMedicamento: this.clienteData.idPresentacionMedicamento || '0',
-          numeroFrascos: this.clienteData.numeroFrascos || '0',
-          jeringas: this.clienteData.jeringas || '0',
-          otraVigencia: this.clienteData.otraVigencia || '',
-          dosificacion: this.clienteData.dosificacion || '0',
-          otraDosificacion: this.clienteData.otraDosificacion || '',
-          esPediatrico: this.clienteData.esPediatrico || 'null',
-          
-          // Diagnósticos GIL
-          diagnosticoGil: this.clienteData.diagnosticoGil || '',
-          idDiagnosticoGil: this.clienteData.idDiagnosticoGil || '0',
-          primeraVezEm: this.clienteData.primeraVezEm || '',
-          
-          // Oncología
-          diagnosticoOncologia: this.clienteData.diagnosticoOncologia || '',
-          idDiagnosticoOncologia: this.clienteData.idDiagnosticoOncologia || '0',
-          resultadoQ: this.clienteData.resultadoQ || '',
-          resultadoGm: this.clienteData.resultadoGm || '',
-          resultadoBm: this.clienteData.resultadoBm || '',
-          resultadoTc: this.clienteData.resultadoTc || '',
-          tratamientoOncologia: this.clienteData.tratamientoOncologia || '',
-          idTratamientoOncologia: this.clienteData.idTratamientoOncologia || '0',
-          dosisOncologia: this.clienteData.dosisOncologia || '',
-          tabletasPorDia: this.clienteData.tabletasPorDia || '',
-
-          // Clasificaciones
-          bndResometimiento: this.clienteData.bndResometimiento || false,
-          clasificaciones: this.clienteData.clasificaciones || '0',
-          fechaClasificacion: this.clienteData.fechaClasificacion || '',
-          clasificacionClinica: this.clienteData.clasificacionClinica || '0',
-
-          // PACS y Responsable
-          esContactable: this.clienteData.esContactable || '',
-          nombreResponsable: this.clienteData.nombreResponsable || '',
-          telefonoResponsable: this.clienteData.telefonoResponsable || '',
-          correoResponsable: this.clienteData.correoResponsable || '',
-
-          // Aviso de privacidad
-          confirmacionAvisoPrivacidad: this.clienteData.confirmacionAvisoPrivacidad || '',
-          avisoPrivacidad: (this.clienteData.avisoPrivacidad || '').toUpperCase() === 'SI' ? '1' : ((this.clienteData.avisoPrivacidad || '').toUpperCase() === 'NO' ? '0' : ''),
-
-          // Campos extra
-          nombreCompleto: this.clienteData.nombreCompleto || '',
-          fechaRegistro: this.clienteData.fecha_reg || '',
-          tipoPaciente: this.clienteData.TipoPX || '',
-          estatus: this.clienteData.Estatus || ''
-        });
-
-        // Trigger manual de lógica de negocio tras cargar datos
-        setTimeout(() => {
-           // Simular cambio de estado para cargar municipios
-           if (this.clienteData?.idEstado) {
-               this.combosService.cargarMunicipiosPorEstado(this.clienteData.idEstado).then(opts => {
-                   this.opcionesMunicipio = opts;
-               });
-           }
-           // Simular cambio de Institución/Sede para cargar hospitales
-           if (this.clienteData?.idInstitucion && this.clienteData?.idSede) {
-               this.combosService.cargarHospitalesPorInstitucionYSede(this.clienteData.idInstitucion, this.clienteData.idSede).then(opts => {
-                   this.opcionesHospital = opts;
-               });
-           }
-           // Trigger reglas de negocio
-           if (this.clienteData?.idMolecula && this.clienteData?.idPatologia && this.clienteData?.idTipoPersona) {
-               this.actualizarReglasNegocio(
-                   String(this.clienteData.idMolecula),
-                   String(this.clienteData.idPatologia),
-                   String(this.clienteData.idTipoPersona),
-                   String(this.clienteData.idInstitucion || '0')
-               );
-           }
-        }, 300);
-
+      if (this.modo === 'editar' && this.clienteId) {
+        this.cargarClienteEdicion();
       } else if (this.modo === 'crear') {
         this.formularioCliente.reset({
           nombre: '', apellidoPaterno: '', apellidoMaterno: '', fechaNacimiento: '', edad: '', sexo: '',
@@ -706,8 +497,6 @@ export class ModalClienteComponent implements OnInit, OnChanges {
           nombreCompleto: '', fechaRegistro: '', tipoPaciente: '', estatus: '', idMolecula: '', idPatologia: '', idPerfil: '', confirmacionAvisoPrivacidad: ''
         });
       }
-      
-      // Resetear catálogos optimizados para asegurar carga fresca en cada apertura (solo se cargan si se necesitan)
       this.opcionesVigenciaF = [{ valor: '0', label: '-- seleccione --' }];
       this.opcionesFrecuenciaAplicacion = [{ valor: '0', label: '-- seleccione --' }];
       this.opcionesPresentacionMedicamento = [{ valor: '0', label: '-- seleccione --' }];
@@ -718,6 +507,41 @@ export class ModalClienteComponent implements OnInit, OnChanges {
       this.opcionesClasificacionClinica = [{ valor: '0', label: '-- seleccione --' }];
       this.opcionesDosificacion = [{ valor: '0', label: '-- seleccione --' }];
     }
+  }
+
+  private async cargarClienteEdicion(): Promise<void> {
+    const id = String(this.clienteId);
+    const data = await this.clientesService.obtenerClienteFormPorId(id);
+    if (!data) {
+      return;
+    }
+    const edad = calcularEdad(data.fechaNacimiento || '');
+    const patch: Partial<ClienteForm> & { edad?: string } = {
+      ...data,
+      edad
+    };
+    this.formularioCliente.patchValue(patch);
+    setTimeout(() => {
+      const idEstado = String(this.formularioCliente.get('idEstado')?.value || '0');
+      if (idEstado !== '0') {
+        this.combosService.cargarMunicipiosPorEstado(idEstado).then(opts => {
+          this.opcionesMunicipio = opts;
+        });
+      }
+      const idInstitucion = String(this.formularioCliente.get('idInstitucion')?.value || '0');
+      const idSede = String(this.formularioCliente.get('idSede')?.value || '0');
+      if (idInstitucion !== '0' && idSede !== '0') {
+        this.combosService.cargarHospitalesPorInstitucionYSede(idInstitucion, idSede).then(opts => {
+          this.opcionesHospital = opts;
+        });
+      }
+      const idMolecula = String(this.formularioCliente.get('idMolecula')?.value || '0');
+      const idPatologia = String(this.formularioCliente.get('idPatologia')?.value || '0');
+      const idTipoPersona = String(this.formularioCliente.get('idTipoPersona')?.value || '0');
+      if (idMolecula !== '0' && idPatologia !== '0' && idTipoPersona !== '0') {
+        this.actualizarReglasNegocio(idMolecula, idPatologia, idTipoPersona, idInstitucion);
+      }
+    }, 300);
   }
 
   get tituloModal(): string {
@@ -990,11 +814,10 @@ export class ModalClienteComponent implements OnInit, OnChanges {
       } catch (e) {
         this.opcionesVigenciaF = [{ valor: '0', label: '-- seleccione --' }];
       }
-      // Reglas de visibilidad para Inst 1
       if (isPerfilA) {
         this.visibilidad['divTorreControl'] = true;
         this.visibilidad['divFechaFolioAprobacion'] = true;
-        this.visibilidad['divFechaTratamiento'] = true;
+        this.visibilidad['divFechaInicioTratamiento'] = true;
         this.visibilidad['divVigenciaFolio'] = true;
         this.visibilidad['divFechaVigencia'] = true;
         this.visibilidad['divFechaSometimiento'] = true;
@@ -1008,9 +831,8 @@ export class ModalClienteComponent implements OnInit, OnChanges {
       // Resetear VigenciaFolio para asegurar carga completa (por si venimos de Inst 1 filtrado)
       this.opcionesVigenciaF = [{ valor: '0', label: '-- seleccione --' }];
 
-      // Reglas de visibilidad para Inst 2 o 3
       if (isPerfilA) {
-        this.visibilidad['divFechaTratamiento'] = true;
+        this.visibilidad['divFechaInicioTratamiento'] = true;
         this.visibilidad['divVigenciaFolio'] = true;
         this.visibilidad['divFechaVigencia'] = true;
         this.visibilidad['divFechaSometimiento'] = true;
@@ -1023,39 +845,7 @@ export class ModalClienteComponent implements OnInit, OnChanges {
     }
   }
 
-  // Mapa de visibilidad a controles del formulario para validación automática
-  visibilidadToControlMap: { [key: string]: string | string[] } = {
-    'divFechaFolioAprobacion': 'fechaFolioAprobacion', // Antes fecha_aprobacion
-    'divFechaTratamiento': 'fechaInicioTratamiento', // Antes fecha_inicio_tx
-    'divVigenciaFolio': 'vigenciaFolio', // Antes vigencia_folio
-    'divFechaConfirmacionDx': 'fechaDiagnostico', // Antes fecha_dx
-    'divFechaVigencia': 'fechaVigencia', // Antes fecha_vigencia
-    'divTorreControl': 'torreControl', // Antes torre_control
-    'divFolioCuponPruebas': 'folioCupon', // Antes folio_cupon
-    'divFechaFolioReceta': 'fechaFolioReceta', // Antes fecha_receta
-    'divFechaSometimiento': 'fechaSometimiento', // Antes fecha_sometimiento
-    'divFolioPepmae': 'folioPepmae', // Antes folio_pepmae
-    'divPrimeraInmunoDerma': 'primeraVezInmuno', // Antes primera_vez_inmuno
-    'divTMedicamentoReciAteriormente': 'medicamentoPrevio', // Antes medicamento_previo
-    'divFrecuaneciaAplicacion': 'frecuenciaAplicacion', // Antes frecuencia_app
-    'divPresentacionMedicamneto': 'idPresentacionMedicamento', // Antes presentacion_med
-    'divFrascosMedicamnetos': 'numeroFrascos', // Antes num_frascos
-    'divJeringaPrellenada': 'jeringas', // Antes jeringas (unchanged)
-    'divOTROVig': 'otraVigencia', // Antes otra_vigencia
-    'divDosificacion': 'dosificacion', // Antes dosificacion (unchanged)
-    'divOTRODos': 'otraDosificacion', // Antes otra_dosificacion
-    'divPacientePediatrico': 'esPediatrico', // Antes es_pediatrico
-    'divClasificaciones': 'clasificaciones', // Antes clasificaciones_clinicas
-    'divFechaClasificacion': 'fechaClasificacion', // Antes fecha_clasificacion
-    'divClasificacionClinica': 'clasificacionClinica', // Antes clasificacion_clinica
-    'campoPerfil2': 'clasificacionRadios', // Antes clasificacion_radios
-    'bloqueCamposSeleccionadosGIL': ['diagnosticoGil', 'primeraVezEm'], // Antes ['dx_gil', 'primera_vez_em']
-    'bloqueCamposSeleccionados': ['diagnosticoOncologia', 'resultadoQ', 'resultadoGm', 'resultadoBm', 'resultadoTc', 'tratamientoOncologia'], // Antes ['diagnostico_oncologia', 'resultado_q', 'resultado_gm', 'resultado_bm', 'resultado_tc', 'tx_oncologia']
-    'divTratamientoC': ['tratamientoOncologia', 'dosisOncologia', 'tabletasPorDia'], // Antes ['tx_oncologia', 'dosis_oncologia', 'tabletas_dia']
-    'divClasificasion': 'bndResometimiento', // Antes bnd_resometimiento
-    'divCodigoAutorizacion': 'codigoAutorizacion', // Antes codigo_auth
-    'pacs': 'esContactable' // Antes pxContaxtable
-  };
+  visibilidadToControlMap: { [key: string]: string | string[] } = visibilidadToControlMapDef;
 
   // Datos crudos para tratamientos (para obtener dosis/tabletas)
   tratamientosRaw: any[] = [];
@@ -1096,7 +886,7 @@ export class ModalClienteComponent implements OnInit, OnChanges {
         // Institución [1..4]
         if ([1, 2, 3, 4].includes(inst)) {
             this.visibilidad['divFechaFolioAprobacion'] = true;
-            this.visibilidad['divFechaTratamiento'] = true;
+            this.visibilidad['divFechaInicioTratamiento'] = true;
             this.visibilidad['divVigenciaFolio'] = true;
             this.visibilidad['divFechaConfirmacionDx'] = true;
             this.visibilidad['divFechaVigencia'] = true;
@@ -1113,7 +903,7 @@ export class ModalClienteComponent implements OnInit, OnChanges {
         // Institución [5..9] -> FechaConfirmacionDx, FechaTratamiento
         if ([5, 6, 7, 8, 9].includes(inst)) {
              this.visibilidad['divFechaConfirmacionDx'] = true;
-             this.visibilidad['divFechaTratamiento'] = true;
+             this.visibilidad['divFechaInicioTratamiento'] = true;
         }
     }
     else if (m === 10 && p === 2 && tp === 28) {
@@ -1278,23 +1068,23 @@ export class ModalClienteComponent implements OnInit, OnChanges {
   private combosDinamicosConfig = [
     {
       trigger: 'divVigenciaFolio',
-      items: [{ target: 'opcionesVigenciaF', loader: () => this.combosService.cargarVigenciaFolio() }]
+      items: [{ target: 'opcionesVigenciaF', loader: () => this.clientesService.cargarVigenciaFolio() }]
     },
     {
       trigger: 'divFrecuaneciaAplicacion',
-      items: [{ target: 'opcionesFrecuenciaAplicacion', loader: () => this.combosService.cargarFrecuenciaAplicacion() }]
+      items: [{ target: 'opcionesFrecuenciaAplicacion', loader: () => this.clientesService.cargarFrecuenciaAplicacion() }]
     },
     {
       trigger: 'divPresentacionMedicamneto',
-      items: [{ target: 'opcionesPresentacionMedicamento', loader: () => this.combosService.cargarPresentacionMedicamento() }]
+      items: [{ target: 'opcionesPresentacionMedicamento', loader: () => this.clientesService.cargarPresentacionMedicamento() }]
     },
     {
       trigger: 'divFrascosMedicamnetos',
-      items: [{ target: 'opcionesFrascosMedicamentos', loader: () => this.combosService.cargarFrascosMedicamentos() }]
+      items: [{ target: 'opcionesFrascosMedicamentos', loader: () => this.clientesService.cargarFrascosMedicamentos() }]
     },
     {
       trigger: 'divJeringaPrellenada',
-      items: [{ target: 'opcionesJeringaPrellenada', loader: () => this.combosService.cargarJeringaPrellenada() }]
+      items: [{ target: 'opcionesJeringaPrellenada', loader: () => this.clientesService.cargarJeringaPrellenada() }]
     },
     {
       trigger: 'bloqueCamposSeleccionadosGIL',
@@ -1303,7 +1093,7 @@ export class ModalClienteComponent implements OnInit, OnChanges {
         loader: () => {
           const patNombre = String(this.formularioCliente.get('patologia')?.value || '');
           const patId = this.obtenerPatologiaId(patNombre);
-          return this.combosService.cargarDiagnostico(patId);
+          return this.clientesService.cargarDiagnostico(patId);
         }
       }]
     },
@@ -1313,7 +1103,7 @@ export class ModalClienteComponent implements OnInit, OnChanges {
    //},
    {
      trigger: 'divClasificacionClinica',
-     items: [{ target: 'opcionesClasificacionClinica', loader: () => this.combosService.cargarClasificacionClinica() }]
+     items: [{ target: 'opcionesClasificacionClinica', loader: () => this.clientesService.cargarClasificacionClinica() }]
    },
     {
       trigger: 'bloqueCamposSeleccionados',
@@ -1324,14 +1114,14 @@ export class ModalClienteComponent implements OnInit, OnChanges {
             // Obtener ID de patología actual
             const patNombre = this.formularioCliente.get('patologia')?.value;
             const patId = this.obtenerPatologiaId(patNombre);
-            return this.combosService.cargarDiagnostico(patId);
+            return this.clientesService.cargarDiagnostico(patId);
           } 
         },
         { 
           target: 'opcionesTratamiento', 
           loader: async () => {
             // Usar el endpoint legacy (bnd=114)
-            const opts = await this.combosService.cargarTratamientos();
+            const opts = await this.clientesService.cargarTratamientos();
             // Mapear a formato interno si es necesario, pero el servicio ya devuelve OpcionCombo[]
             // Nota: Si se requiere 'tratamientosRaw' para onTratamientoChange, 
             // se debería validar si el endpoint 114 trae esos datos. 
@@ -1544,19 +1334,6 @@ export class ModalClienteComponent implements OnInit, OnChanges {
       const fechaVControl = this.formularioCliente.get('fechaVigencia');
       const otroVigControl = this.formularioCliente.get('otraVigencia');
 
-      // Helper para sumar meses a una fecha string y devolver string 'YYYY-MM-DD'
-      const sumarMeses = (fechaStr: string, meses: number): string => {
-          if (!fechaStr) return '';
-          // Usar T18:00:00 para consistencia con legacy y evitar problemas de timezone
-          const d = new Date(fechaStr + 'T18:00:00');
-          d.setMonth(d.getMonth() + meses);
-          
-          const year = d.getFullYear();
-          const month = (d.getMonth() + 1).toString().padStart(2, '0');
-          const day = d.getDate().toString().padStart(2, '0');
-          return `${year}-${month}-${day}`;
-      };
-
       // Helper para ocultar "Otro" y limpiar campo
       const resetOtroVig = () => {
           this.visibilidad['divOTROVig'] = false;
@@ -1607,13 +1384,13 @@ export class ModalClienteComponent implements OnInit, OnChanges {
           const base = fechaFA || fechaTratamiento;
           if (val === '1') {
               resetOtroVig();
-              fechaVControl?.setValue(sumarMeses(base, 6));
+              fechaVControl?.setValue(sumarMeses(base || '', 6));
           } else if (val === '2') {
               resetOtroVig();
-              fechaVControl?.setValue(sumarMeses(base, 12));
+              fechaVControl?.setValue(sumarMeses(base || '', 12));
           } else if (val === '4') {
               resetOtroVig();
-              fechaVControl?.setValue(sumarMeses(base, 3));
+              fechaVControl?.setValue(sumarMeses(base || '', 3));
           } else if (val === '3') {
               showOtroVig();
           }
@@ -1650,17 +1427,6 @@ export class ModalClienteComponent implements OnInit, OnChanges {
       }
 
       if (fechaBase) {
-          // Helper local (duplicado por simplicidad o mover a método de clase si se prefiere DRY estricto)
-          const sumarMeses = (fechaStr: string, m: number): string => {
-              if (!fechaStr) return '';
-              const d = new Date(fechaStr + 'T18:00:00');
-              d.setMonth(d.getMonth() + m);
-              const year = d.getFullYear();
-              const month = (d.getMonth() + 1).toString().padStart(2, '0');
-              const day = d.getDate().toString().padStart(2, '0');
-              return `${year}-${month}-${day}`;
-          };
-          
           this.formularioCliente.get('fechaVigencia')?.setValue(sumarMeses(fechaBase, meses));
       } else {
            this.formularioCliente.get('fechaVigencia')?.setValue('');
@@ -1887,55 +1653,36 @@ export class ModalClienteComponent implements OnInit, OnChanges {
     };
   }
 
-  // Bandera de carga para el botón guardar
   guardando: boolean = false;
 
   async onGuardar(): Promise<void> {
     if (this.formularioCliente.invalid) {
       this.formularioCliente.markAllAsTouched();
+      NotificationService.clearAll();
       this.notification.error('Atención', 'Por favor complete los campos requeridos');
       return;
     }
 
     this.guardando = true;
-    const payload = this.prepararPayload();
-    console.log('Payload a enviar:', payload);
-
     try {
-      const response = await this.clientesService.guardarCliente(payload);
-      
-      // Parsear respuesta si viene como string (comportamiento legacy a veces)
-      let respuestaJson = response;
-      if (typeof response === 'string') {
-          try {
-              respuestaJson = JSON.parse(response);
-          } catch (e) {
-             console.error('Error parseando respuesta', e);
-          }
+      const response = await this.clientesService.guardarCliente(
+        this.formularioCliente.value,
+        this.clienteId ? String(this.clienteId) : undefined,
+        this.visibilidad
+      );
+      const success = response && response.success;
+      if (success) {
+        await this.notification.success('Éxito', 'Guardado correctamente');
+        if (this.modo === 'crear') {
+          this.clienteCreado.emit(response.data || this.formularioCliente.value);
+        } else {
+          this.clienteActualizado.emit(response.data || this.formularioCliente.value);
+        }
+        this.cerrar();
+      } else {
+        await this.notification.error('Error', response.error || response.message || 'No se pudo guardar');
       }
-
-      console.log('Respuesta del servidor:', respuestaJson);
-
-      if (respuestaJson.success === true) {
-          await this.notification.success('Éxito', respuestaJson.msg || 'Guardado correctamente');
-          
-          // Reiniciar formulario y opciones
-         // this.reiniciarFormulario();
-         // this.cerrar();
-          
-          // Emitir evento de creación si es necesario
-          if (this.modo === 'crear') {
-             // this.clienteCreado.emit(payload); 
-          } else {
-             // this.clienteActualizado.emit(payload);
-          }
-
-} else {
-         await this.notification.error('Error', respuestaJson.msg || 'No se pudo guardar');
-     }
-
     } catch (error) {
-      console.error('Error en onGuardar:', error);
       this.notification.error('Error en el servidor', 'Por favor recargue la página');
     } finally {
       this.guardando = false;
@@ -2133,7 +1880,7 @@ export class ModalClienteComponent implements OnInit, OnChanges {
       this.cargandoTipoPersona = false;
       return;
     }
-    const opciones = await this.combosService.cargarTipoPersonaPorPatologiaYMolecula(patId, molId, '0').catch(() => [{ valor: '0', label: '-- seleccione --' }]);
+    const opciones = await this.clientesService.cargarTipoPersonaPorPatologiaYMolecula(patId, molId, '0').catch(() => [{ valor: '0', label: '-- seleccione --' }]);
     this.opcionesTipoPersona = opciones;
     this.sugerenciasTipoPersona = this.opcionesTipoPersona.map(o => o.label).filter(Boolean);
     // Al actualizar Tipo Persona, también reiniciamos Perfil
@@ -2152,7 +1899,7 @@ export class ModalClienteComponent implements OnInit, OnChanges {
       this.cargandoPerfil = false;
       return;
     }
-    const opciones = await this.combosService.cargarPerfilesPorPatologiaMoleculaTipo(patId, molId, tipoId).catch(() => [{ valor: '0', label: '-- seleccione --' }]);
+    const opciones = await this.clientesService.cargarPerfilesPorPatologiaMoleculaTipo(patId, molId, tipoId).catch(() => [{ valor: '0', label: '-- seleccione --' }]);
     this.opcionesPerfil = opciones;
     this.sugerenciasPerfil = this.opcionesPerfil.map(o => o.label).filter(Boolean);
 
@@ -2263,9 +2010,9 @@ export class ModalClienteComponent implements OnInit, OnChanges {
   obtenerMensajeError(controlName: string): string {
     const control = this.formularioCliente.get(controlName);
     if (!control || !control.errors) return '';
-    if (control.errors['required']) return `${this.obtenerNombreCampo(controlName)} es requerido`;
-    if (control.errors['email']) return 'Formato de correo electrónico inválido';
-    if (control.errors['pattern']) return `${this.obtenerNombreCampo(controlName)} debe tener 10 dígitos`;
+    if (control.errors['required']) return 'Campo requerido';
+    if (control.errors['email']) return 'Formato de correo inválido';
+    if (control.errors['pattern']) return 'Mínimo 10 dígitos';
     if (control.errors['defaultValue']) return 'Seleccione una opción válida';
     return 'Valor inválido';
   }
@@ -2325,194 +2072,6 @@ export class ModalClienteComponent implements OnInit, OnChanges {
 
     this.actualizarPerfilPorTipoPersona(patId, molId, tipoId);
   }
-  private obtenerNombreCampo(campo: string): string {
-    const nombres: { [key: string]: string } = {
-      nombre: 'Nombre',
-      apat: 'Apellido Paterno',
-      amat: 'Apellido Materno',
-      idEstado: 'Estado',
-      idMunicipio: 'Municipio',
-      fnac: 'Fecha de Nacimiento',
-      sexo: 'Género',
-      mail: 'Correo',
-      tel: 'Teléfono',
-      cel: 'Celular',
-      idInstitucion: 'Institución',
-      idSede: 'Sede',
-      idHospital: 'Hospital',
-      molecula: 'Molécula',
-      patologia: 'Patología',
-      tipoPer: 'Tipo Persona',
-      perfil: 'Perfil',
-      medico_nombre: 'Nombre Médico',
-      medico_mail: 'Correo electrónico',
-      medico_tel: 'Teléfono Médico',
-      ciudad: 'Ciudad Institución',
-      edo_inst: 'Estado Institución',
-      direccion: 'Dirección',
-      clasificacion_radios: 'Clasificación',
-      aviso_privacidad: 'Aviso de privacidad',
-      pxContaxtable: 'Paciente contactable',
-      responsable_nombre: 'Nombre del responsable',
-      responsable_telefono: 'Teléfono del responsable',
-      responsable_correo: 'Correo del responsable',
-      // Campos dinámicos
-      bnd_resometimiento: 'Resometimiento',
-      diagnostico_oncologia: 'Diagnóstico',
-      resultado_q: 'Primera línea de quimioterapia',
-      resultado_gm: 'Alteración de glándulas mamarias',
-      resultado_bm: 'Benigna/Maligna',
-      resultado_tc: 'Cáncer de mama',
-      tx_oncologia: 'Tratamiento',
-      dosis_oncologia: 'Dosis',
-      tabletas_dia: 'Tabletas al día',
-      vigencia_folio: 'Vigencia de Folio',
-      fecha_vigencia: 'Fecha de Vigencia',
-      fecha_aprobacion: 'Fecha Folio Aprobación',
-      fecha_inicio_tx: 'Fecha Tratamiento',
-      fecha_dx: 'Fecha Confirmación Dx',
-      torre_control: 'Torre de Control',
-      folio_cupon: 'Folio Cupón Pruebas',
-      fecha_receta: 'Fecha Folio Receta',
-      fecha_sometimiento: 'Fecha Sometimiento',
-      folio_pepmae: 'Folio PEPMAE',
-      primera_vez_inmuno: 'Primera vez Inmuno/Derma',
-      medicamento_previo: 'Medicamento recibido anteriormente',
-      frecuencia_app: 'Frecuencia de aplicación',
-      presentacion_med: 'Presentación medicamento',
-      num_frascos: 'Frascos',
-      otra_vigencia: 'Otra vigencia',
-      otra_dosificacion: 'Otra dosificación',
-      es_pediatrico: 'Paciente Pediátrico',
-      clasificaciones_clinicas: 'Clasificaciones',
-      fecha_clasificacion: 'Fecha Clasificación',
-      clasificacion_clinica: 'Clasificación Clínica',
-      dx_gil: 'Diagnóstico GIL',
-      primera_vez_em: 'Primera vez EM',
-      codigo_auth: 'Código de autorización',
-      // CamelCase actuales
-      vigenciaFolio: 'Vigencia de Folio',
-      fechaVigencia: 'Fecha de Vigencia',
-      fechaFolioAprobacion: 'Fecha de folio de aprobación',
-      fechaInicioTratamiento: 'Fecha de tratamiento',
-      fechaDiagnostico: 'Fecha de confirmación del dx',
-      torreControl: 'Torre de Control',
-      folioCupon: 'Folio de cupón de pruebas',
-      fechaFolioReceta: 'Fecha de folio de receta',
-      fechaSometimiento: 'F. de sometimiento',
-      folioPepmae: 'Folio PEPMAE',
-      primeraVezInmuno: 'Primera vez Inmuno/Derma',
-      medicamentoPrevio: 'Medicamento recibido anteriormente',
-      frecuenciaAplicacion: 'Frecuencia de Aplicación',
-      idPresentacionMedicamento: 'Presentación de medicamento',
-      numeroFrascos: 'Frasco de medicamento',
-      jeringas: 'Jeringa prellenada',
-      otraVigencia: 'Otra vigencia de folio (meses)',
-      dosificacion: 'Dosificación',
-      otraDosificacion: 'Otra dosificación',
-      esPediatrico: 'Paciente pediátrico',
-      clasificaciones: 'Clasificación clínica',
-      fechaClasificacion: 'Fecha de clasificación clínica',
-      clasificacionClinica: 'Clasificación clínica',
-      clasificacionRadios: 'Clasificación',
-      diagnosticoGil: 'Diagnóstico GIL',
-      primeraVezEm: 'Primera vez EM',
-      diagnosticoOncologia: 'Diagnóstico',
-      resultadoQ: 'Primera línea de quimioterapia',
-      resultadoGm: 'Alteración de glándulas mamarias',
-      resultadoBm: 'Benigna/Maligna',
-      resultadoTc: 'Cáncer de mama',
-      tratamientoOncologia: 'Tratamiento',
-      dosisOncologia: 'Dosis',
-      tabletasPorDia: 'Tabletas al día',
-      bndResometimiento: 'Resometimiento',
-      codigoAutorizacion: 'Código de autorización',
-      esContactable: 'Paciente contactable'
-    };
-    if (nombres[campo]) return nombres[campo];
-    const snake = campo.replace(/([A-Z])/g, '_$1').toLowerCase();
-    const camel = campo.replace(/_([a-z])/g, (_: string, c: string) => c.toUpperCase());
-    if (nombres[snake]) return nombres[snake];
-    if (nombres[camel]) return nombres[camel];
-    const aliases: { [key: string]: string[] } = {
-      apellidoPaterno: ['apat', 'apellido_paterno'],
-      apellidoMaterno: ['amat', 'apellido_materno'],
-      fechaNacimiento: ['fnac', 'fecha_nacimiento'],
-      correo: ['mail', 'correo_electronico'],
-      telefono: ['tel', 'telefono'],
-      celular: ['cel', 'telefono_movil'],
-      vigenciaFolio: ['vigencia_folio'],
-      fechaVigencia: ['fecha_vigencia'],
-      fechaFolioAprobacion: ['fecha_aprobacion'],
-      fechaInicioTratamiento: ['fecha_inicio_tx'],
-      fechaDiagnostico: ['fecha_dx'],
-      torreControl: ['torre_control'],
-      folioCupon: ['folio_cupon'],
-      fechaFolioReceta: ['fecha_receta'],
-      fechaSometimiento: ['fecha_sometimiento'],
-      frecuenciaAplicacion: ['frecuencia_app'],
-      idPresentacionMedicamento: ['presentacion_med'],
-      numeroFrascos: ['num_frascos'],
-      otraVigencia: ['otra_vigencia'],
-      otraDosificacion: ['otra_dosificacion'],
-      esPediatrico: ['es_pediatrico'],
-      clasificaciones: ['clasificaciones_clinicas'],
-      fechaClasificacion: ['fecha_clasificacion'],
-      clasificacionClinica: ['clasificacion_clinica'],
-      diagnosticoGil: ['dx_gil'],
-      primeraVezEm: ['primera_vez_em'],
-      codigoAutorizacion: ['codigo_auth'],
-      diagnosticoOncologia: ['diagnostico_oncologia'],
-      resultadoQ: ['resultado_q'],
-      resultadoGm: ['resultado_gm'],
-      resultadoBm: ['resultado_bm'],
-      resultadoTc: ['resultado_tc'],
-      tratamientoOncologia: ['tx_oncologia'],
-      dosisOncologia: ['dosis_oncologia'],
-      tabletasPorDia: ['tabletas_dia']
-    };
-    for (const [canonical, syns] of Object.entries(aliases)) {
-      if (syns.includes(campo)) {
-        return nombres[canonical] || canonical;
-      }
-    }
-    return campo;
-  }
-
-  // Cálculo de edad a partir de la fecha de nacimiento
-  private calcularEdad(valorFecha: string): string {
-    if (!valorFecha) return '';
-    const hoy = new Date();
-    const fechaNacimiento = new Date(valorFecha);
-    if (isNaN(fechaNacimiento.getTime())) return '';
-    let edad = hoy.getFullYear() - fechaNacimiento.getFullYear();
-    const diferenciaMeses = hoy.getMonth() - fechaNacimiento.getMonth();
-    if (diferenciaMeses < 0 || (diferenciaMeses === 0 && hoy.getDate() < fechaNacimiento.getDate())) {
-      edad--;
-    }
-    return edad >= 0 ? String(edad) : '';
-  }
-
-  // Cálculo de iniciales del paciente (Nombre + Apellido Paterno + Apellido Materno)
-  private calcularIniciales(): string {
-    const nombre = String(this.formularioCliente.get('nombre')?.value || '').trim();
-    const apat = String(this.formularioCliente.get('apellidoPaterno')?.value || '').trim();
-    const amat = String(this.formularioCliente.get('apellidoMaterno')?.value || '').trim();
-    const firstLetter = (s: string) => {
-      const cleaned = s
-        .normalize('NFD')
-        .replace(/\p{Diacritic}/gu, '')
-        .trim();
-      const match = cleaned.match(/[A-Za-zÁÉÍÓÚÜÑa-záéíóúüñ]/);
-      return match ? match[0].toUpperCase() : '';
-    };
-    const i1 = firstLetter(nombre);
-    const i2 = firstLetter(apat);
-    const i3 = firstLetter(amat);
-    const result = `${i1}${i2}${i3}`.trim();
-    return result;
-  }
-
   // Autocomplete: filtrar médicos localmente
   filtrarMedicos(event: any): void {
     const query = String(event?.query || '').toLowerCase();

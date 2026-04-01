@@ -32,6 +32,7 @@ export class Login {
   username = '';
   password = '';
   error = '';
+  endpoint = '/PIMS/';
 
   constructor(private auth: Auth, private router: Router, private notification: NotificationService) {}
 
@@ -40,24 +41,18 @@ export class Login {
     console.log(this.username, this.password);
     this.error = '';
     this.loginWithUtilities(this.username, this.password);
-    // const ok = this.auth.login(this.username, this.password);
-    // if (ok) {
-      // after login, navigate to a protected route or root
-    //  this.router.navigateByUrl('/');
-    // } else {
-     // this.error = 'Usuario o contraseña inválidos';
-    //}
   }
 
   async loginWithUtilities(username: string, password: string) {
-    const result = await this.auth.loginBackend(username, password, '/PIMS/AccesoWebApp?bnd=1');
+    const endpoint = this.endpoint + 'AccesoWebApp?bnd=1';
+    const result = await this.auth.loginBackend(username, password, endpoint);
     if (result.success && result.data?.success === true) {
       this.auth.notifyLoginSuccess(password);
       this.router.navigateByUrl('/dashboard');
       return { success: true, data: result.data };
     } else {
       this.error = 'Error en el servidor';
-      this.notification.error('Error', (result as any)?.message || 'Error en el servidor');
+      this.notification.error('Error', (result as any)?.message || this.error);
       return { success: false, data: result.data };
     }
   }

@@ -1,9 +1,13 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BuscadorComponent, CampoBusqueda } from '../../shared/buscador/buscador';
-import { BuscadorBaseService, ConfiguracionBuscador, EstadoBuscador } from '../../core/services/buscador-base.service';
-import { ModalUsuarioComponent, Usuario } from '../../shared/modals/usuario/modal-usuario';
-import { httpGet, httpPost } from '../../core/utils/http-utils';
+import { EstadoBuscador } from '../../core/services/buscador-base.service';
+import { ModalUsuarioComponent } from '../../shared/modals/usuario/modal-usuario';
+import { UsuariosService } from '../../core/services/usuarios.service';
+import { NotificationService } from '../../core/services/notification.service';
+import { obtenerInicialesDesdeNombre } from '../../core/utils/texto.util';
+import { calcularPaginasVisibles } from '../../core/utils/paginacion.util';
+import { UsuarioForm } from '../../core/interfaces/usuario.model';
 
 @Component({
   selector: 'app-usuarios',
@@ -25,20 +29,6 @@ export class Usuarios implements OnInit {
     { nombre: 'puesto', label: 'Puesto', tipo: 'select' as const, opciones: this.opcionesPuestos }
   ];
 
-  // Configuración del buscador
-  private configuracionBuscador: ConfiguracionBuscador = {
-    endpoint: '/PIMS/Usuario?bnd=15',
-    limit: 10,
-    useFormData: true,
-    procesarRespuesta: (data: any) => this.procesarUsuarios(data),
-    obtenerTotal: (data: any) => {
-      // El backend devuelve total como string, convertir a número
-      const total = data.total || data.totalRegistros || 0;
-      return typeof total === 'string' ? parseInt(total, 10) : total;
-    }
-  };
-
-  // Estado del buscador
   estado: EstadoBuscador = {
     resultados: [],
     todosLosResultados: [],
@@ -48,17 +38,15 @@ export class Usuarios implements OnInit {
     filtrosActuales: {}
   };
 
-  // Propiedades para el modal
   mostrarModalEditar: boolean = false;
-  usuarioSeleccionado: Usuario | null = null;
   usuarioIdSeleccionado: number | null = null;
   modoModal: 'crear' | 'editar' = 'editar';
-
-  // Referencia al componente buscador
+  
   @ViewChild(BuscadorComponent) buscadorComponent!: BuscadorComponent;
 
   constructor(
-    private buscadorService: BuscadorBaseService
+    private usuariosService: UsuariosService,
+    private notificationService: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -67,59 +55,19 @@ export class Usuarios implements OnInit {
 
   async cargarPuestos(): Promise<void> {
     try {
-      // 🔥 PETICIÓN HTTP REAL usando httpGet reutilizable
-      const response = await httpGet<any>('/PIMS/Usuario?bnd=13');
-      
-      if (response.success && response.data) {
-        console.log('📦 Respuesta del servidor:', response.data);
-        
-        // La respuesta tiene estructura {data: [...]}
-        const puestosFromAPI = Array.isArray(response.data.data) ? response.data.data : [];
-        
-        this.opcionesPuestos = [
-          { valor: '0', label: '-- seleccione --' },
-          ...puestosFromAPI.map((puesto: any) => ({
-            valor: puesto.idPuesto,
-            label: puesto.puesto
-          }))
-        ];
-        
-      } else {
-        throw new Error(response.message || 'No se pudieron cargar los puestos');
-      }
+      const opciones = await this.usuariosService.cargarPuestos();
+      this.opcionesPuestos = opciones;
 
-      // Actualizar las opciones en el campo de búsqueda
       const campoPuesto = this.camposBuscador.find(campo => campo.nombre === 'puesto');
       if (campoPuesto) {
         campoPuesto.opciones = this.opcionesPuestos;
       }
 
-      // Establecer la primera opción como seleccionada por defecto en el formulario del buscador
       if (this.buscadorComponent && this.buscadorComponent.formulario) {
         this.buscadorComponent.formulario.patchValue({ puesto: '0' });
       }
-      
     } catch (error) {
-      console.error('❌ Error al cargar puestos:', error);
-      // Mantener opciones por defecto en caso de error
-      this.opcionesPuestos = [
-        { valor: '0', label: '-- seleccione --' },
-        { valor: 'ADMINISTRADOR', label: 'ADMINISTRADOR' },
-        { valor: 'SUPERVISOR', label: 'SUPERVISOR' },
-        { valor: 'NUTRIÓLOGO', label: 'NUTRIÓLOGO' },
-        { valor: 'PIMS', label: 'PIMS' }
-      ];
-      
-      // Actualizar también el campo de búsqueda con opciones por defecto
-      const campoPuesto = this.camposBuscador.find(campo => campo.nombre === 'puesto');
-      if (campoPuesto) {
-        campoPuesto.opciones = this.opcionesPuestos;
-      }
-
-      // Establecer la primera opción como seleccionada por defecto en el formulario del buscador
-      if (this.buscadorComponent && this.buscadorComponent.formulario) {
-        this.buscadorComponent.formulario.patchValue({ puesto: '0' });
-      }
+      this.notificationService.toastError(String(error), 'Error al cargar puestos');
     }
   }
 
@@ -129,158 +77,77 @@ export class Usuarios implements OnInit {
   get totalPaginas() { return this.estado.totalPaginas; }
   get cargando() { return this.estado.cargando; }
   get totalRegistros() { return this.estado.totalRegistros || 0; }
+  get paginasVisibles() {
+    return calcularPaginasVisibles(this.pagina, this.totalPaginas);
+  }
 
   async buscarUsuarios(filtros: any) {
-    
-    const resultado = await this.buscadorService.ejecutarBusqueda(
-      this.configuracionBuscador,
-      this.estado,
-      filtros
-    );
-
-    if (!resultado.success) {
-      this.mostrarError(resultado.error || 'Error al buscar usuarios');
-    }
+    await this.usuariosService.buscarUsuarios(this.estado, filtros);
   }
 
   async limpiarBuscador() {
-    this.buscadorService.limpiarResultados(this.estado);
-    
-    // Limpiar el formulario del buscador con valores por defecto
+    this.estado.resultados = [];
+    this.estado.todosLosResultados = [];
+    this.estado.pagina = 1;
+    this.estado.totalPaginas = 0;
+    this.estado.totalRegistros = 0;
+    this.estado.filtrosActuales = {};
+
     if (this.buscadorComponent && this.buscadorComponent.formulario) {
-      // Resetear con valores vacíos en lugar de null
       this.buscadorComponent.formulario.patchValue({
         nombre: '',
         apaterno: '',
         amaterno: '',
-        puesto: '0' // Restablecer el combo a la opción por defecto
+        puesto: '0'
       });
     }
   }
 
   async cambiarPagina(delta: number) {
-    const resultado = await this.buscadorService.cambiarPagina(
-      this.configuracionBuscador,
-      this.estado,
-      delta
-    );
-
-    if (!resultado.success) {
-      this.mostrarError(resultado.error || 'Error al cambiar página');
-    }
+    await this.usuariosService.cambiarPagina(this.estado, delta);
   }
 
   nuevoUsuario() {
     this.modoModal = 'crear';
-    this.usuarioSeleccionado = null;
     this.usuarioIdSeleccionado = null;
     this.mostrarModalEditar = true;
   }
 
   editarUsuario(usuario: any) {
-    console.log('Editando usuario:', usuario);
-    
     this.modoModal = 'editar';
-    
-    // Configurar para cargar datos desde API
     this.usuarioIdSeleccionado = usuario.idUsuario;
-    this.usuarioSeleccionado = null; // Limpiar datos previos para forzar carga desde API
-    
-    // Mostrar el modal - los datos se cargarán automáticamente desde el API
     this.mostrarModalEditar = true;
   }
 
-  eliminarUsuario(usuario: any) {
-    // Aquí implementarías la confirmación y eliminación del usuario
-    console.log('Eliminando usuario:', usuario);
-    if (confirm(`¿Está seguro de eliminar al usuario ${usuario.nombreCompleto}?`)) {
-      alert(`Usuario ${usuario.nombreCompleto} eliminado`);
-      // Aquí harías la llamada al backend para eliminar
-      // Después refrescarías la búsqueda
+  async eliminarUsuario(usuario: any) {
+    const ok = await this.notificationService.confirm(
+      'Confirmar eliminación',
+      `¿Está seguro de eliminar al usuario ${usuario.nombreCompleto}?`
+    );
+    if (!ok) {
+      return;
+    }
+    this.notificationService.toastSuccess(`Usuario ${usuario.nombreCompleto} eliminado`, 'Usuarios');
+    if (this.estado.filtrosActuales) {
+      await this.buscarUsuarios(this.estado.filtrosActuales);
     }
   }
 
   // Métodos para manejar el modal
- async onUsuarioActualizado(usuarioActualizado: Usuario) {
-    
-                const body = {
-          id: this.usuarioIdSeleccionado,
-          nombre: usuarioActualizado.nombres,
-          apaterno: usuarioActualizado.apellidoPaterno,
-          amaterno: usuarioActualizado.apellidoMaterno,
-          username: usuarioActualizado.usuario,
-          password: usuarioActualizado.contrasena,
-          activo: usuarioActualizado.habilitado,
-          fecha_nac: usuarioActualizado.fechaNacimiento,
-          sexo: usuarioActualizado.genero,
-          telefono: usuarioActualizado.telefono,
-          tel_cel: usuarioActualizado.telefono,
-          email: usuarioActualizado.correoElectronico,
-          puesto: usuarioActualizado.puesto,
-          ruta: usuarioActualizado.ruta
-        };
-    
-         const response = await httpPost('/PIMS/Usuario?bnd=17',body,undefined, // headers por defecto
-        true // useFormData = true para application/x-www-form-urlencoded
-        );
-        if (response.success) {
-          console.log('✅ Datos del usuario cargados exitosamente:', response.data);
-          //this.usuarioSeleccionado = response.data;
-        } else {
-          console.error('❌ Error al cargar datos del usuario:', response.error);
-          this.mostrarError(response.error || 'Error al cargar datos del usuario');
-        }
-    // Aquí implementarías la llamada al backend para guardar los cambios
-    // Por ahora solo mostramos un mensaje
-    console.log('Datos listos para enviar al backend:', usuarioActualizado);
-    
-    // Después de guardar exitosamente, podrías refrescar la búsqueda
-    this.buscarUsuarios(this.estado.filtrosActuales);
+  async onUsuarioActualizado(_usuario?: UsuarioForm): Promise<void> {
+    if (this.estado.filtrosActuales) {
+      await this.buscarUsuarios(this.estado.filtrosActuales);
+    }
   }
 
-  async onUsuarioCreado(nuevoUsuario: Usuario) {
-    
-     const body = {
-      nombre: nuevoUsuario.nombres,
-      apaterno: nuevoUsuario.apellidoPaterno,
-      amaterno: nuevoUsuario.apellidoMaterno,
-      username: nuevoUsuario.usuario,
-      password: nuevoUsuario.contrasena,
-      habilitado: "",
-      fecha_nac: nuevoUsuario.fechaNacimiento,
-      sexo: nuevoUsuario.genero,
-      telefono: nuevoUsuario.telefono,
-      tel_cel: nuevoUsuario.telefono,
-      email: nuevoUsuario.correoElectronico,
-      calle: "",
-      no_ext: "",
-      no_int: "",
-      estado: "",
-      del_mun: "",
-      colonia: "",
-      codpost: "",
-      pnt_atn: "",
-      pnt_cnt: "",
-      puesto: nuevoUsuario.puesto,
-      ruta: nuevoUsuario.ruta
-     };
-        
-         const response = await httpPost('/PIMS/Usuario?bnd=14',body,undefined, // headers por defecto
-        true // useFormData = true para application/x-www-form-urlencoded
-        );
-        if (response.success) {
-          this.usuarioSeleccionado = response.data;
-        } else {
-          console.error('❌ Error al cargar datos del usuario:', response.error);
-          this.mostrarError(response.error || 'Error al cargar datos del usuario');
-        }        
-    // Después de crear exitosamente, podrías refrescar la búsqueda
-    this.buscarUsuarios(this.estado.filtrosActuales);
+  async onUsuarioCreado(_usuario?: UsuarioForm): Promise<void> {
+    if (this.estado.filtrosActuales) {
+      await this.buscarUsuarios(this.estado.filtrosActuales);
+    }
   }
 
   onCerrarModal() {
     this.mostrarModalEditar = false;
-    this.usuarioSeleccionado = null;
   }
 
   // Función de prueba para cargar datos de ejemplo
@@ -309,130 +176,15 @@ export class Usuarios implements OnInit {
     console.log('✅ Datos de prueba cargados:', this.estado.resultados);
   }
 
-  /**
-   * Procesa la respuesta específica de usuarios
-   */
-  private procesarUsuarios(data: any): any[] {
-    
-    // Estructura real del backend: data.records
-    if (data.records && Array.isArray(data.records)) {
-      const procesados = data.records.map((usuario: any) => ({
-        nombreCompleto: `${usuario.nombreCompleto || ''}`.trim() || 
-                       `${usuario.nombre || ''} ${usuario.apaterno || ''} ${usuario.amaterno || ''}`.trim(),
-        usuario: usuario.usuario || usuario.username || '',
-        puesto: usuario.puesto || usuario.rol || '',
-        idUsuario: usuario.idUsuario || '',
-        habilitado: usuario.habilitado === 'true' || usuario.habilitado === true
-      }));
-      return procesados;
-    }
-    
-    // Fallback: data.usuarios
-    if (data.usuarios && Array.isArray(data.usuarios)) {
-      const procesados = data.usuarios.map((usuario: any) => ({
-        nombreCompleto: `${usuario.nombreCompleto || ''}`.trim() || 
-                       `${usuario.nombre || ''} ${usuario.apaterno || ''} ${usuario.amaterno || ''}`.trim(),
-        usuario: usuario.usuario || usuario.username || '',
-        puesto: usuario.puesto || usuario.rol || '',
-        idUsuario: usuario.idUsuario || '',
-        habilitado: usuario.habilitado === 'true' || usuario.habilitado === true
-      }));
-      return procesados;
-    }
-    
-    // Fallback: Array directo
-    if (Array.isArray(data)) {
-      const procesados = data.map((usuario: any) => ({
-        nombreCompleto: `${usuario.nombreCompleto || ''}`.trim() || 
-                       `${usuario.nombre || ''} ${usuario.apaterno || ''} ${usuario.amaterno || ''}`.trim(),
-        usuario: usuario.usuario || usuario.username || '',
-        puesto: usuario.puesto || usuario.rol || '',
-        idUsuario: usuario.idUsuario || '',
-        habilitado: usuario.habilitado === 'true' || usuario.habilitado === true
-      }));
-      return procesados;
-    }
-
-    console.warn('⚠️ Estructura de respuesta de usuarios no reconocida:', data);
-    return [];
-  }
-
-  private mostrarError(mensaje: string) {
-    // Aquí puedes implementar tu sistema de notificaciones
-    console.error(mensaje);
-    alert(mensaje); // Temporal, reemplazar por tu sistema de notificaciones
-  }
-
-  // Funciones auxiliares para la tabla
-  obtenerIniciales(nombreCompleto: string): string {
-    if (!nombreCompleto) return '??';
-    
-    const palabras = nombreCompleto.trim().split(' ');
-    if (palabras.length === 1) {
-      return palabras[0].substring(0, 2).toUpperCase();
-    }
-    
-    return (palabras[0].charAt(0) + palabras[1].charAt(0)).toUpperCase();
-  }
-
   async irAPagina(pagina: number) {
     if (pagina < 1 || pagina > this.totalPaginas || pagina === this.pagina) {
       return;
     }
-
-    this.estado.pagina = pagina;
-    const resultado = await this.buscadorService.ejecutarBusqueda(
-      this.configuracionBuscador,
-      this.estado,
-      this.estado.filtrosActuales
-    );
-
-    if (!resultado.success) {
-      this.mostrarError(resultado.error || 'Error al cambiar página');
-    }
+    const delta = pagina - this.estado.pagina;
+    await this.cambiarPagina(delta);
   }
-
-  obtenerPaginasVisibles(): (number | string)[] {
-    const paginas: (number | string)[] = [];
-    const paginaActual = this.pagina;
-    const totalPaginas = this.totalPaginas;
-
-    if (totalPaginas <= 7) {
-      // Si hay 7 páginas o menos, mostrar todas
-      for (let i = 1; i <= totalPaginas; i++) {
-        paginas.push(i);
-      }
-    } else {
-      // Lógica para mostrar páginas con puntos suspensivos
-      if (paginaActual <= 4) {
-        // Mostrar: 1, 2, 3, 4, 5, ..., última
-        for (let i = 1; i <= 5; i++) {
-          paginas.push(i);
-        }
-        paginas.push('...');
-        paginas.push(totalPaginas);
-      } else if (paginaActual >= totalPaginas - 3) {
-        // Mostrar: 1, ..., antepenúltima, penúltima, última
-        paginas.push(1);
-        paginas.push('...');
-        for (let i = totalPaginas - 4; i <= totalPaginas; i++) {
-          paginas.push(i);
-        }
-      } else {
-        // Mostrar: 1, ..., actual-1, actual, actual+1, ..., última
-        paginas.push(1);
-        paginas.push('...');
-        for (let i = paginaActual - 1; i <= paginaActual + 1; i++) {
-          paginas.push(i);
-        }
-        paginas.push('...');
-        paginas.push(totalPaginas);
-      }
-    }
-
-    return paginas;
-  }
-
-  // Función Math para el template
+ 
+  obtenerInicialesDesdeNombre = obtenerInicialesDesdeNombre;
+ 
   Math = Math;
 }

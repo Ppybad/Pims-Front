@@ -290,3 +290,12 @@
     z-index: 99999 !important;
   }
 }
+
+:where(.p-toast.toast-stack) {
+  .p-toast-message {
+    margin-bottom: 1.25rem !important;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+    border-radius: 10px;
+    border-left: 6px solid;
+  }
+}

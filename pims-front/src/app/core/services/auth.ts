@@ -300,7 +300,7 @@ export class Auth {
     return ok;
   }
 
-  async loginBackend(username: string, password: string, endpoint = '/PIMS/AccesoWebApp?bnd=1') {
+  async loginBackend(username: string, password: string, endpoint:string) {
     try {
       // always load config and get backend base URL
       const base = await getBackendBaseUrl();

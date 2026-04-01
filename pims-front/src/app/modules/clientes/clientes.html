@@ -56,13 +56,13 @@
         <tbody>
           <tr *ngFor="let cliente of clientes; let i = index" 
               class="fila-cliente"
-              [ngClass]="{'cliente-inactivo': cliente.Estatus !== 'Activo'}"
+              [ngClass]="{'cliente-inactivo': cliente.estatus !== 'Activo'}"
               [attr.data-index]="i">
             <td class="col-numero">
               <span class="numero-fila">{{ (pagina - 1) * registrosPorPagina + i + 1 }}</span>
             </td>
             <td class="col-folio">
-              <span class="folio-badge">{{ cliente.idPaciente }}</span>
+              <span class="folio-badge">{{ cliente.folio }}</span>
             </td>
             <td class="col-nombre">
               <div class="cliente-info">
@@ -71,16 +71,16 @@
               </div>
             </td>
             <td class="col-fecha">
-              <span class="fecha-badge">{{ cliente.fecha_reg || 'Sin fecha' }}</span>
+              <span class="fecha-badge">{{ cliente.fechaRegistro || 'Sin fecha' }}</span>
             </td>
             <td class="col-tipo">
-              <span class="tipo-tag" [ngClass]="'tipo-' + (cliente.TipoPX || 'sin-tipo').toLowerCase()">
-                {{ cliente.TipoPX || 'Sin tipo' }}
+              <span class="tipo-tag" [ngClass]="'tipo-' + (cliente.tipoPaciente || 'sin-tipo').toLowerCase()">
+                {{ cliente.tipoPaciente || 'Sin tipo' }}
               </span>
             </td>
             <td class="col-estado">
-              <span class="estado-badge" [ngClass]="cliente.Estatus === 'Activo' ? 'estado-activo' : 'estado-inactivo'">
-                {{ cliente.Estatus || 'Sin estado' }}
+              <span class="estado-badge" [ngClass]="cliente.estatus === 'Activo' ? 'estado-activo' : 'estado-inactivo'">
+                {{ cliente.estatus || 'Sin estado' }}
               </span>
             </td>
             <td class="col-acciones">

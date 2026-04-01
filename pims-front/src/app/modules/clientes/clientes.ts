@@ -2,9 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BuscadorComponent, CampoBusqueda } from '../../shared/buscador/buscador';
 import { ClientesService, Cliente } from '../../core/services/clientes.service';
-import { BuscadorBaseService, ConfiguracionBuscador, EstadoBuscador } from '../../core/services/buscador-base.service';
-import { BusquedaClientesRequest } from '../../core/interfaces/clientes-busqueda.interface';
-import { CombosService, OpcionCombo } from '../../core/services/combos.service';
+import { EstadoBuscador } from '../../core/services/buscador-base.service';
+import { ClienteBusquedaRequest, ClienteListadoItem } from '../../core/interfaces/cliente.model';
+import { NotificationService } from '../../core/services/notification.service';
 import { ModalClienteComponent } from '../../shared/modals/cliente/modal-cliente';
 import { ModalAccionSecundariaComponent } from '../../shared/modals/accion-secundaria/modal-accion-secundaria';
 import { DialogModule } from 'primeng/dialog';
@@ -22,7 +22,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 // Clase Clientes
 export class Clientes implements OnInit {
 
-  // Configuración del buscador
   camposBuscador: CampoBusqueda[] = [
     { nombre: 'folio', label: 'Folio', tipo: 'text' },
     { nombre: 'nombre', label: 'Nombre', tipo: 'text' },
@@ -56,19 +55,6 @@ export class Clientes implements OnInit {
     }
   ];
 
-  // Configuración para BuscadorBaseService
-  configuracionBuscador: ConfiguracionBuscador = {
-    endpoint: '/PIMS/RegistroProspecto?bnd=3',
-    limit: 10,
-    useFormData: true, // CRÍTICO: Enviar como form-urlencoded igual que JSP
-    procesarRespuesta: (data: any) => data.records || data.clientes || [],
-    obtenerTotal: (data: any) => {
-      // El backend devuelve total como string, convertir a número
-      const total = data.total || data.totalRegistros || 0;
-      return typeof total === 'string' ? parseInt(total, 10) : total;
-    }
-  };
-
   // Estado del buscador
   estadoBuscador: EstadoBuscador = {
     resultados: [],
@@ -81,7 +67,7 @@ export class Clientes implements OnInit {
   };
 
   // Filtros de búsqueda
-  filtros: BusquedaClientesRequest = {
+  filtros: ClienteBusquedaRequest = {
     folio: '',
     nombre: '',
     apaterno: '',
@@ -102,8 +88,8 @@ export class Clientes implements OnInit {
   mostrarModalSecundario: boolean = false;
 
   // Propiedades para compatibilidad con el template
-  get clientes(): Cliente[] {
-    return this.estadoBuscador.resultados;
+  get clientes(): ClienteListadoItem[] {
+    return this.estadoBuscador.resultados as ClienteListadoItem[];
   }
 
   get cargando(): boolean {
@@ -123,7 +109,7 @@ export class Clientes implements OnInit {
   }
 
   get registrosPorPagina(): number {
-    return this.configuracionBuscador.limit || 10;
+    return 10;
   }
 
   get pagina(): number {
@@ -147,8 +133,7 @@ export class Clientes implements OnInit {
 
   constructor(
     private clientesService: ClientesService,
-    private buscadorBaseService: BuscadorBaseService,
-    private combosService: CombosService
+    private notificationService: NotificationService
   ) {}
 
   async ngOnInit() {
@@ -167,22 +152,13 @@ export class Clientes implements OnInit {
    */
   async cargarOpcionesHospital(): Promise<void> {
     try {
-      console.log('Cargando opciones de hospital...');
-      
-      const opcionesHospital = await this.combosService.cargarHospitales();
-      
-      // Actualizar las opciones del campo hospital en camposBuscador
+      const opcionesHospital = await this.clientesService.cargarHospitales();
       const campoHospital = this.camposBuscador.find(campo => campo.nombre === 'hospital');
       if (campoHospital && campoHospital.tipo === 'select') {
         campoHospital.opciones = opcionesHospital;
-        console.log('Opciones de hospital actualizadas:', opcionesHospital);
-      } else {
-        console.warn('No se encontró el campo hospital en camposBuscador');
       }
-      
     } catch (error) {
-      console.error('Error al cargar opciones de hospital:', error);
-      // En caso de error, mantener las opciones estáticas como fallback
+      this.notificationService.toastError(String(error), 'Error al cargar hospitales');
     }
   }
 
@@ -191,22 +167,13 @@ export class Clientes implements OnInit {
    */
   async cargarOpcionesMolecula(): Promise<void> {
     try {
-      console.log(' Cargando opciones de molécula...');
-      
-      const opcionesMolecula = await this.combosService.cargarMoleculas();
-      
-      // Actualizar las opciones del campo molécula en camposBuscador
+      const opcionesMolecula = await this.clientesService.cargarMoleculas();
       const campoMolecula = this.camposBuscador.find(campo => campo.nombre === 'molecula');
       if (campoMolecula && campoMolecula.tipo === 'select') {
         campoMolecula.opciones = opcionesMolecula;
-        console.log('Opciones de molécula actualizadas:', opcionesMolecula);
-      } else {
-        console.warn('No se encontró el campo molécula en camposBuscador');
       }
-      
     } catch (error) {
-      console.error('Error al cargar opciones de molécula:', error);
-      // En caso de error, mantener las opciones estáticas como fallback
+      this.notificationService.toastError(String(error), 'Error al cargar moléculas');
     }
   }
 
@@ -219,41 +186,14 @@ export class Clientes implements OnInit {
    * Ejecutar búsqueda de clientes usando BuscadorBaseService
    */
   async buscarClientes(filtrosBuscador?: any) {
-    try {
-      // Si hay filtros del buscador, actualizarlos
-      if (filtrosBuscador) {
-        this.filtros = {
-          ...this.filtros,
-          ...filtrosBuscador
-        };
-        // Reiniciar paginación
-        this.estadoBuscador.pagina = 1;
-      }
-
-      // Calcular el start basado en la página actual
-      const limit = parseInt(this.filtros.limit || '10');
-      const start = ((this.estadoBuscador.pagina - 1) * limit).toString();
-      
-      // Preparar filtros con start calculado
-      const filtrosParaEnviar = {
+    if (filtrosBuscador) {
+      this.filtros = {
         ...this.filtros,
-        start: start,
-        limit: this.filtros.limit
+        ...filtrosBuscador
       };
-
-      // Ejecutar búsqueda usando BuscadorBaseService
-      const resultado = await this.buscadorBaseService.ejecutarBusqueda(
-        this.configuracionBuscador,
-        this.estadoBuscador,
-        filtrosParaEnviar
-      );
-
-      if (!resultado.success) {
-        console.error('Error al buscar clientes:', resultado.error);
-      }
-    } catch (error) {
-      console.error('Error en buscarClientes:', error);
+      this.estadoBuscador.pagina = 1;
     }
+    await this.clientesService.buscarClientes(this.estadoBuscador, this.filtros);
   }
 
   /**
@@ -270,11 +210,12 @@ export class Clientes implements OnInit {
       start: '0',
       limit: '10'
     };
-    
-    // Limpiar resultados del buscador base
-    this.buscadorBaseService.limpiarResultados(this.estadoBuscador);
-    
-    // Ejecutar nueva búsqueda
+    this.estadoBuscador.resultados = [];
+    this.estadoBuscador.todosLosResultados = [];
+    this.estadoBuscador.pagina = 1;
+    this.estadoBuscador.totalPaginas = 0;
+    this.estadoBuscador.totalRegistros = 0;
+    this.estadoBuscador.filtrosActuales = {};
     this.buscarClientes();
   }
 
@@ -282,18 +223,12 @@ export class Clientes implements OnInit {
    * Manejar cambio en los filtros de búsqueda
    */
   onFiltrosChange(filtros: any) {
-    // Actualizar filtros y resetear a primera página
     this.filtros = {
       ...this.filtros,
-      ...filtros,
-      pagina: 1,
-      limite: this.registrosPorPagina
+      ...filtros
     };
-    // Reiniciar página a 1 a través del estado del buscador
     this.estadoBuscador.pagina = 1;
-    
-    // Ejecutar búsqueda
-    this.buscarClientes();
+    this.buscarClientes(this.filtros);
   }
 
   /**
@@ -301,8 +236,10 @@ export class Clientes implements OnInit {
    */
   onPaginaChange(pagina: number) {
     if (pagina >= 1 && pagina <= this.totalPaginas) {
-      this.estadoBuscador.pagina = pagina;
-      this.buscarClientes();
+      const delta = pagina - this.estadoBuscador.pagina;
+      if (delta !== 0) {
+        this.cambiarPagina(pagina);
+      }
     }
   }
 
@@ -310,7 +247,6 @@ export class Clientes implements OnInit {
    * Maneja cambios en registros por página
    */
   onRegistrosPorPaginaChange(registros: number) {
-    this.configuracionBuscador.limit = registros;
     this.filtros.limit = registros.toString();
     this.estadoBuscador.pagina = 1;
     this.buscarClientes();
@@ -330,11 +266,12 @@ export class Clientes implements OnInit {
       start: '0',
       limit: this.registrosPorPagina.toString()
     };
-    
-    // Limpiar resultados del buscador base
-    this.buscadorBaseService.limpiarResultados(this.estadoBuscador);
-    
-    // Ejecutar nueva búsqueda
+    this.estadoBuscador.resultados = [];
+    this.estadoBuscador.todosLosResultados = [];
+    this.estadoBuscador.pagina = 1;
+    this.estadoBuscador.totalPaginas = 0;
+    this.estadoBuscador.totalRegistros = 0;
+    this.estadoBuscador.filtrosActuales = {};
     this.buscarClientes();
   }
 
@@ -390,49 +327,33 @@ export class Clientes implements OnInit {
     return (palabras[0].charAt(0) + palabras[palabras.length - 1].charAt(0)).toUpperCase();
   }
 
-  /**
-   * Ver detalles del cliente
-   */
-  verCliente(cliente: Cliente) {
-    console.log('Ver cliente:', cliente);
-    // TODO: Implementar navegación a vista de detalles
-    alert(`Ver detalles de: ${cliente.nombreCompleto}`);
+  verCliente(cliente: ClienteListadoItem) {
+    this.notificationService.toast('info', 'Cliente', `Ver detalles de: ${cliente.nombreCompleto}`);
   }
 
-  /**
-   * Editar cliente
-   */
-  editarCliente(cliente: Cliente) {
-    console.log('Editar cliente:', cliente);
-    // Abrir modal en modo edición con el cliente seleccionado
+  editarCliente(cliente: ClienteListadoItem) {
     this.modoModalCliente = 'editar';
-    this.clienteSeleccionado = cliente;
-    this.clienteIdSeleccionado = (cliente?.idPaciente as any) ?? null;
+    this.clienteSeleccionado = null;
+    this.clienteIdSeleccionado = cliente.folio;
     this.mostrarModalCliente = true;
   }
 
-  /**
-   * Eliminar cliente
-   */
-  async eliminarCliente(cliente: Cliente) {
-    if (confirm(`¿Estás seguro de que deseas eliminar al cliente "${cliente.nombreCompleto}"?`)) {
-      try {
-        this.estadoBuscador.cargando = true;
-        const response = await this.clientesService.eliminarCliente(cliente.idPaciente);
-        
-        if (response.success) {
-          alert('Cliente eliminado correctamente');
-          // Recargar la lista
-          await this.buscarClientes();
-        } else {
-          alert('Error al eliminar el cliente: ' + (response.error || 'Error desconocido'));
-        }
-      } catch (error) {
-        console.error('Error al eliminar cliente:', error);
-        alert('Error al eliminar el cliente');
-      } finally {
-        this.estadoBuscador.cargando = false;
+  async eliminarCliente(cliente: ClienteListadoItem) {
+    const ok = await this.notificationService.confirm(
+      'Confirmar eliminación',
+      `¿Estás seguro de que deseas eliminar al cliente "${cliente.nombreCompleto}"?`
+    );
+    if (!ok) {
+      return;
+    }
+    this.estadoBuscador.cargando = true;
+    try {
+      const response = await this.clientesService.eliminarCliente(cliente.folio);
+      if (response.success) {
+        await this.buscarClientes(this.filtros);
       }
+    } finally {
+      this.estadoBuscador.cargando = false;
     }
   }
 
@@ -440,23 +361,11 @@ export class Clientes implements OnInit {
    * Cambiar página
    */
   async cambiarPagina(nuevaPagina: number) {
-    try {
-      // Calcular el delta de páginas
-      const delta = nuevaPagina - this.estadoBuscador.pagina;
-      
-      // Usar el servicio base para cambiar página
-      const resultado = await this.buscadorBaseService.cambiarPagina(
-        this.configuracionBuscador,
-        this.estadoBuscador,
-        delta
-      );
-      
-      if (!resultado.success) {
-        console.error('Error al cambiar página:', resultado.error);
-      }
-    } catch (error) {
-      console.error('Error al cambiar página:', error);
+    const delta = nuevaPagina - this.estadoBuscador.pagina;
+    if (delta === 0) {
+      return;
     }
+    await this.clientesService.cambiarPagina(this.estadoBuscador, delta);
   }
 
   /**

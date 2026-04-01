@@ -15,67 +15,70 @@
     <div class="seccion-formulario">
       <h3 class="titulo-seccion">Información Personal</h3>
       
-      <div class="fila-campos">
-        <div class="campo">
+      <div class="formulario-grid">
+        <div class="campo campo-4">
           <label for="nombres">Nombre(s)</label>
           <input 
             id="nombres"
             type="text" 
             pInputText 
+            styleClass="w-full"
             formControlName="nombres"
             [class.ng-invalid]="mostrarError('nombres')"
             placeholder="Ingresa el nombre">
           <small class="error-message" *ngIf="mostrarError('nombres')">
-            {{ obtenerMensajeError('nombres') }}
+            Campo requerido
           </small>
         </div>
         
-        <div class="campo">
+        <div class="campo campo-4">
           <label for="apellidoPaterno">Apellido Paterno</label>
           <input 
             id="apellidoPaterno"
             type="text" 
             pInputText 
+            styleClass="w-full"
             formControlName="apellidoPaterno"
             [class.ng-invalid]="mostrarError('apellidoPaterno')"
             placeholder="Apellido paterno">
           <small class="error-message" *ngIf="mostrarError('apellidoPaterno')">
-            {{ obtenerMensajeError('apellidoPaterno') }}
+            Campo requerido
           </small>
         </div>
         
-        <div class="campo">
+        <div class="campo campo-4">
           <label for="apellidoMaterno">Apellido Materno</label>
           <input 
             id="apellidoMaterno"
             type="text" 
             pInputText 
+            styleClass="w-full"
             formControlName="apellidoMaterno"
             [class.ng-invalid]="mostrarError('apellidoMaterno')"
             placeholder="Apellido materno">
           <small class="error-message" *ngIf="mostrarError('apellidoMaterno')">
-            {{ obtenerMensajeError('apellidoMaterno') }}
+            Campo requerido
           </small>
         </div>
-      </div>
-
-      <div class="fila-campos">
-        <div class="campo">
+      
+        <div class="campo campo-6">
           <label for="fechaNacimiento">Fecha de nacimiento</label>
           <input 
             id="fechaNacimiento"
             type="date"
+            class="w-full"
             formControlName="fechaNacimiento"
             [class.ng-invalid]="mostrarError('fechaNacimiento')">
           <small class="error-message" *ngIf="mostrarError('fechaNacimiento')">
-            {{ obtenerMensajeError('fechaNacimiento') }}
+            Campo requerido
           </small>
         </div>
         
-        <div class="campo">
+        <div class="campo campo-6">
           <label for="genero">Género</label>
           <select 
             id="genero"
+            class="w-full"
             formControlName="genero"
             [class.ng-invalid]="mostrarError('genero')">
             <option value="">Selecciona género</option>
@@ -84,53 +87,52 @@
             </option>
           </select>
           <small class="error-message" *ngIf="mostrarError('genero')">
-            {{ obtenerMensajeError('genero') }}
+            Campo requerido
           </small>
         </div>
-      </div>
-
-      <div class="fila-campos">
-        <div class="campo">
+      
+        <div class="campo campo-6">
           <label for="celular">Celular</label>
           <input 
             id="celular"
             type="tel" 
             pInputText 
+            styleClass="w-full"
             formControlName="celular"
             [class.ng-invalid]="mostrarError('celular')"
             placeholder="10 dígitos">
           <small class="error-message" *ngIf="mostrarError('celular')">
-            {{ obtenerMensajeError('celular') }}
+            Mínimo 10 dígitos
           </small>
         </div>
         
-        <div class="campo">
+        <div class="campo campo-6">
           <label for="telefono">Teléfono</label>
           <input 
             id="telefono"
             type="tel" 
             pInputText 
+            styleClass="w-full"
             formControlName="telefono"
             [class.ng-invalid]="mostrarError('telefono')"
             placeholder="10 dígitos">
           <small class="error-message" *ngIf="mostrarError('telefono')">
-            {{ obtenerMensajeError('telefono') }}
+            Mínimo 10 dígitos
           </small>
         </div>
-      </div>
-
-      <div class="fila-campos">
-        <div class="campo campo-completo">
+      
+        <div class="campo campo-12">
           <label for="correoElectronico">Correo Electrónico</label>
           <input 
             id="correoElectronico"
             type="email" 
             pInputText 
+            styleClass="w-full"
             formControlName="correoElectronico"
             [class.ng-invalid]="mostrarError('correoElectronico')"
             placeholder="correo@ejemplo.com">
           <small class="error-message" *ngIf="mostrarError('correoElectronico')">
-            {{ obtenerMensajeError('correoElectronico') }}
+            Formato de correo inválido
           </small>
         </div>
       </div>
@@ -140,26 +142,28 @@
     <div class="seccion-formulario">
       <h3 class="titulo-seccion">Información de la cuenta</h3>
       
-      <div class="fila-campos">
-        <div class="campo">
+      <div class="formulario-grid">
+        <div class="campo campo-6">
           <label for="usuario">Usuario</label>
           <input 
             id="usuario"
             type="text" 
             pInputText 
+            styleClass="w-full"
             formControlName="usuario"
             [class.ng-invalid]="mostrarError('usuario')"
             placeholder="Nombre de usuario">
           <small class="error-message" *ngIf="mostrarError('usuario')">
-            {{ obtenerMensajeError('usuario') }}
+            Campo requerido
           </small>
         </div>
         
-        <div class="campo">
+        <div class="campo campo-6">
           <label for="puesto">Puesto</label>
           <div class="campo-con-spinner">
             <select 
               id="puesto"
+              class="w-full"
               formControlName="puesto"
               [class.ng-invalid]="mostrarError('puesto')"
               [disabled]="cargandoPuestos">              
@@ -175,19 +179,18 @@
             </p-progressSpinner>
           </div>
           <small class="error-message" *ngIf="mostrarError('puesto')">
-            {{ obtenerMensajeError('puesto') }}
+            Campo requerido
           </small>
         </div>
-      </div>
-
-      <div class="fila-campos">
-        <div class="campo">
+    
+        <div class="campo campo-6">
           <label for="contrasena">Contraseña{{ esCrear ? ' *' : '' }}</label>
           <div class="campo-contrasena">
             <input 
               id="contrasena"
               [type]="mostrarContrasena ? 'text' : 'password'"
               pInputText 
+              styleClass="w-full"
               formControlName="contrasena"
               [class.ng-invalid]="mostrarError('contrasena')"
               [placeholder]="esCrear ? 'Ingresa la contraseña' : 'Nueva contraseña (opcional)'">
@@ -199,36 +202,37 @@
             </button>
           </div>
           <small class="error-message" *ngIf="mostrarError('contrasena')">
-            {{ obtenerMensajeError('contrasena') }}
+            Campo requerido
           </small>
         </div>
         
-        <div class="campo">
+        <div class="campo campo-6">
           <label for="habilitado">Habilitado</label>
           <div class="campo-checkbox">
             <p-checkbox 
               id="habilitado"
               formControlName="habilitado"
+              styleClass="w-full"
               [binary]="true">
             </p-checkbox>
             <span class="checkbox-label">Usuario activo</span>
           </div>
         </div>
-      </div>
-
-      <div class="fila-campos">
-        <div class="campo">
+    
+        <div class="campo campo-6" *ngIf="mostrarRuta">
           <label for="ruta">Ruta</label>
           <div class="campo-con-spinner">
-            <select 
-              id="ruta"
+            <p-autoComplete
+              inputId="ruta"
               formControlName="ruta"
+              [suggestions]="rutasFiltradas"
+              (completeMethod)="filtrarRutas($event)"
+              [dropdown]="true"
+              [forceSelection]="true"
               [class.ng-invalid]="mostrarError('ruta')"
-              [disabled]="cargandoRutas">
-              <option *ngFor="let opcion of opcionesRuta" [value]="opcion.value">
-                {{ opcion.label }}
-              </option>
-            </select>
+              [disabled]="cargandoRutas"
+              styleClass="w-full">
+            </p-autoComplete>
             <p-progressSpinner 
               *ngIf="cargandoRutas" 
               styleClass="spinner-pequeno"
@@ -237,7 +241,7 @@
             </p-progressSpinner>
           </div>
           <small class="error-message" *ngIf="mostrarError('ruta')">
-            {{ obtenerMensajeError('ruta') }}
+            Campo requerido
           </small>
         </div>
       </div>

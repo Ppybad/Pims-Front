@@ -18,17 +18,17 @@
         <div class="campo">
           <label for="nombre">Nombre(s)</label>
           <input id="nombre" type="text" pInputText formControlName="nombre" [class.ng-invalid]="mostrarError('nombre')" placeholder="Ingresa el nombre" />
-          <small class="error-message" *ngIf="mostrarError('nombre')">{{ obtenerMensajeError('nombre') }}</small>
+          <small class="error-message" *ngIf="mostrarError('nombre')">Campo requerido</small>
         </div>
         <div class="campo">
           <label for="apellidoPaterno">Apellido Paterno</label>
           <input id="apellidoPaterno" type="text" pInputText formControlName="apellidoPaterno" [class.ng-invalid]="mostrarError('apellidoPaterno')" placeholder="Apellido paterno" />
-          <small class="error-message" *ngIf="mostrarError('apellidoPaterno')">{{ obtenerMensajeError('apellidoPaterno') }}</small>
+          <small class="error-message" *ngIf="mostrarError('apellidoPaterno')">Campo requerido</small>
         </div>
         <div class="campo">
           <label for="apellidoMaterno">Apellido Materno</label>
           <input id="apellidoMaterno" type="text" pInputText formControlName="apellidoMaterno" [class.ng-invalid]="mostrarError('apellidoMaterno')" placeholder="Apellido materno" />
-          <small class="error-message" *ngIf="mostrarError('apellidoMaterno')">{{ obtenerMensajeError('apellidoMaterno') }}</small>
+          <small class="error-message" *ngIf="mostrarError('apellidoMaterno')">Campo requerido</small>
         </div>
       </div>
 
@@ -36,7 +36,7 @@
         <div class="campo">
           <label for="fnac">F. Nacimiento</label>
           <input id="fnac" type="date" formControlName="fechaNacimiento" [class.ng-invalid]="mostrarError('fechaNacimiento')" />
-          <small class="error-message" *ngIf="mostrarError('fechaNacimiento')">{{ obtenerMensajeError('fechaNacimiento') }}</small>
+          <small class="error-message" *ngIf="mostrarError('fechaNacimiento')">Campo requerido</small>
         </div>
         <div class="campo">
           <label for="edad">Edad</label>
@@ -48,7 +48,7 @@
             <option value="">- Seleccione -</option>
             <option *ngFor="let opcion of opcionesGenero" [value]="opcion.value">{{ opcion.label }}</option>
           </select>
-          <small class="error-message" *ngIf="mostrarError('sexo')">{{ obtenerMensajeError('sexo') }}</small>
+          <small class="error-message" *ngIf="mostrarError('sexo')">Campo requerido</small>
         </div>
       </div>
 
@@ -56,17 +56,17 @@
         <div class="campo">
           <label for="correo">Correo</label>
           <input id="correo" type="email" pInputText formControlName="correo" [class.ng-invalid]="mostrarError('correo')" placeholder="correo@ejemplo.com" />
-          <small class="error-message" *ngIf="mostrarError('correo')">{{ obtenerMensajeError('correo') }}</small>
+          <small class="error-message" *ngIf="mostrarError('correo')">Formato de correo inválido</small>
         </div>
         <div class="campo">
           <label for="telefono">Teléfono</label>
           <input id="telefono" type="tel" pInputText formControlName="telefono" [class.ng-invalid]="mostrarError('telefono')" placeholder="10 dígitos" />
-          <small class="error-message" *ngIf="mostrarError('telefono')">{{ obtenerMensajeError('telefono') }}</small>
+          <small class="error-message" *ngIf="mostrarError('telefono')">Mínimo 10 dígitos</small>
         </div>
         <div class="campo">
           <label for="celular">Celular</label>
           <input id="celular" type="tel" pInputText formControlName="celular" [class.ng-invalid]="mostrarError('celular')" placeholder="10 dígitos" />
-          <small class="error-message" *ngIf="mostrarError('celular')">{{ obtenerMensajeError('celular') }}</small>
+          <small class="error-message" *ngIf="mostrarError('celular')">Mínimo 10 dígitos</small>
         </div>
       </div>
 
@@ -76,14 +76,14 @@
           <select id="estado" formControlName="idEstado" [class.ng-invalid]="mostrarError('idEstado')">
             <option *ngFor="let e of opcionesEstado" [value]="e.valor">{{ e.label }}</option>
           </select>
-          <small class="error-message" *ngIf="mostrarError('idEstado')">{{ obtenerMensajeError('idEstado') }}</small>
+          <small class="error-message" *ngIf="mostrarError('idEstado')">Campo requerido</small>
         </div>
         <div class="campo">
           <label for="municipio">Municipio</label>
           <select id="municipio" formControlName="idMunicipio" [class.ng-invalid]="mostrarError('idMunicipio')">
             <option *ngFor="let m of opcionesMunicipio" [value]="m.valor">{{ m.label }}</option>
           </select>
-          <small class="error-message" *ngIf="mostrarError('idMunicipio')">{{ obtenerMensajeError('idMunicipio') }}</small>
+          <small class="error-message" *ngIf="mostrarError('idMunicipio')">Campo requerido</small>
         </div>
         <div class="campo">
           <label for="inicialesPx">Iniciales px</label>
@@ -102,21 +102,21 @@
           <select id="institucion" formControlName="idInstitucion" [class.ng-invalid]="mostrarError('idInstitucion')">
             <option *ngFor="let i of opcionesInstitucion" [value]="i.valor">{{ i.label }}</option>
           </select>
-          <small class="error-message" *ngIf="mostrarError('idInstitucion')">{{ obtenerMensajeError('idInstitucion') }}</small>
+          <small class="error-message" *ngIf="mostrarError('idInstitucion')">Campo requerido</small>
         </div>
         <div class="campo">
           <label for="sede">Sede</label>
           <select id="sede" formControlName="idSede" [class.ng-invalid]="mostrarError('idSede')">
             <option *ngFor="let s of opcionesSede" [value]="s.valor">{{ s.label }}</option>
           </select>
-          <small class="error-message" *ngIf="mostrarError('idSede')">{{ obtenerMensajeError('idSede') }}</small>
+          <small class="error-message" *ngIf="mostrarError('idSede')">Campo requerido</small>
         </div>
         <div class="campo">
           <label for="hospital">Hospital</label>
           <select id="hospital" formControlName="idHospital" [class.ng-invalid]="mostrarError('idHospital')">
             <option *ngFor="let h of opcionesHospital" [value]="h.valor">{{ h.label }}</option>
           </select>
-          <small class="error-message" *ngIf="mostrarError('idHospital')">{{ obtenerMensajeError('idHospital') }}</small>
+          <small class="error-message" *ngIf="mostrarError('idHospital')">Campo requerido</small>
         </div>
       </div>
 
@@ -154,8 +154,8 @@
     <div class="seccion-formulario">
       <h3 class="titulo-seccion">Médico</h3>
 
-      <div class="fila-campos">
-        <div class="campo campo-completo">
+      <div class="formulario-grid">
+        <div class="campo campo-12">
           <label for="nombreMedico">Nombre Médico</label>
           <p-autoComplete
             inputId="nombreMedico"
@@ -167,24 +167,23 @@
             [minLength]="1"
             [class.ng-invalid]="mostrarError('nombreMedico')"
             placeholder="Buscar y seleccionar médico"
+            styleClass="w-full"
           ></p-autoComplete>
-          <small class="error-message" *ngIf="mostrarError('nombreMedico')">{{ obtenerMensajeError('nombreMedico') }}</small>
+          <small class="error-message" *ngIf="mostrarError('nombreMedico')">Campo requerido</small>
         </div>
-      </div>
-      <div class="fila-campos">
-        <div class="campo">
+        <div class="campo campo-4">
           <label for="especialidadMedico">Especialidad</label>
           <input id="especialidadMedico" type="text" pInputText formControlName="especialidadMedico" [readonly]="true" />
         </div>
-        <div class="campo">
+        <div class="campo campo-4">
           <label for="correoMedico">Correo</label>
           <input id="correoMedico" type="email" pInputText formControlName="correoMedico" [class.ng-invalid]="mostrarError('correoMedico')" [readonly]="true" [placeholder]="(formularioCliente.get('correoMedico')?.value ? '' : 'Sin dato')" />
-          <small class="error-message" *ngIf="mostrarError('correoMedico')">{{ obtenerMensajeError('correoMedico') }}</small>
+          <small class="error-message" *ngIf="mostrarError('correoMedico')">Formato de correo inválido</small>
         </div>
-        <div class="campo">
+        <div class="campo campo-4">
           <label for="telefonoMedico">Teléfono</label>
           <input id="telefonoMedico" type="tel" pInputText formControlName="telefonoMedico" [class.ng-invalid]="mostrarError('telefonoMedico')" [readonly]="true" [placeholder]="(formularioCliente.get('telefonoMedico')?.value ? '' : 'Sin dato')" />
-          <small class="error-message" *ngIf="mostrarError('telefonoMedico')">{{ obtenerMensajeError('telefonoMedico') }}</small>
+          <small class="error-message" *ngIf="mostrarError('telefonoMedico')">Mínimo 10 dígitos</small>
         </div>
       </div>
     </div>
@@ -193,8 +192,8 @@
     <div class="seccion-formulario">
       <h3 class="titulo-seccion">Tratamiento</h3>
 
-      <div class="fila-campos">
-        <div class="campo">
+      <div class="formulario-grid">
+        <div class="campo campo-6">
           <label for="patologia">Patología</label>
           <p-autoComplete
             inputId="patologia"
@@ -206,10 +205,11 @@
             [forceSelection]="false"
             [class.ng-invalid]="mostrarError('patologia')"
             placeholder="Buscar/seleccionar patología"
+            styleClass="w-full"
           ></p-autoComplete>
-          <small class="error-message" *ngIf="mostrarError('patologia')">{{ obtenerMensajeError('patologia') }}</small>
+          <small class="error-message" *ngIf="mostrarError('patologia')">Campo requerido</small>
         </div>
-        <div class="campo">
+        <div class="campo campo-6">
           <label for="molecula">Molécula</label>
           <p-autoComplete
             inputId="molecula"
@@ -222,14 +222,12 @@
             [class.ng-invalid]="mostrarError('molecula')"
             [placeholder]="cargandoMoleculas ? 'Cargando moléculas…' : 'Buscar/seleccionar molécula'"
             [disabled]="cargandoMoleculas"
+            styleClass="w-full"
           ></p-autoComplete>
           <p-progressSpinner *ngIf="cargandoMoleculas" class="inline-spinner" [style]="{ width: '14px', height: '14px' }" strokeWidth="6"></p-progressSpinner>
-          <small class="error-message" *ngIf="mostrarError('molecula')">{{ obtenerMensajeError('molecula') }}</small>
+          <small class="error-message" *ngIf="mostrarError('molecula')">Campo requerido</small>
         </div>
-      </div>
-
-      <div class="fila-campos">
-        <div class="campo">
+        <div class="campo campo-6">
           <label for="tipoPersona">Tipo Persona</label>
           <p-autoComplete
             inputId="tipoPersona"
@@ -242,11 +240,12 @@
             [class.ng-invalid]="mostrarError('tipoPersona')"
             [placeholder]="cargandoTipoPersona ? 'Cargando tipo de persona…' : 'Buscar/seleccionar tipo de persona'"
             [disabled]="cargandoTipoPersona"
+            styleClass="w-full"
           ></p-autoComplete>
           <p-progressSpinner *ngIf="cargandoTipoPersona" class="inline-spinner" [style]="{ width: '14px', height: '14px' }" strokeWidth="6"></p-progressSpinner>
-          <small class="error-message" *ngIf="mostrarError('tipoPersona')">{{ obtenerMensajeError('tipoPersona') }}</small>
+          <small class="error-message" *ngIf="mostrarError('tipoPersona')">Campo requerido</small>
         </div>
-        <div class="campo">
+        <div class="campo campo-6">
           <label for="perfil">Perfil</label>
           <p-autoComplete
             inputId="perfil"
@@ -259,9 +258,10 @@
             [class.ng-invalid]="mostrarError('perfil')"
             [placeholder]="cargandoPerfil ? 'Cargando perfil…' : 'Buscar/seleccionar perfil'"
             [disabled]="cargandoPerfil"
+            styleClass="w-full"
           ></p-autoComplete>
           <p-progressSpinner *ngIf="cargandoPerfil" class="inline-spinner" [style]="{ width: '14px', height: '14px' }" strokeWidth="6"></p-progressSpinner>
-          <small class="error-message" *ngIf="mostrarError('perfil')">{{ obtenerMensajeError('perfil') }}</small>
+          <small class="error-message" *ngIf="mostrarError('perfil')">Campo requerido</small>
         </div>
       </div>
 
@@ -280,7 +280,7 @@
             <p-radioButton name="clasificacion" value="PRIMERA LÍNEA" formControlName="clasificacionRadios" inputId="clasi3"></p-radioButton>
             <label for="clasi3" class="radio-label">PRIMERA LÍNEA</label>
           </div>
-          <small class="error-message" *ngIf="mostrarError('clasificacionRadios')">{{ obtenerMensajeError('clasificacionRadios') }}</small>
+          <small class="error-message" *ngIf="mostrarError('clasificacionRadios')">Campo requerido</small>
         </div>
       </div>
 
@@ -288,54 +288,54 @@
         <div class="campo" *ngIf="visibilidad['divFechaFolioAprobacion']">
           <label for="fechaFA">F. folio de aprobación</label>
           <input id="fechaFA" type="date" formControlName="fechaFolioAprobacion" [class.ng-invalid]="mostrarError('fechaFolioAprobacion')" (change)="onFechaBaseChange()">
-          <small class="error-message" *ngIf="mostrarError('fechaFolioAprobacion')">{{ obtenerMensajeError('fechaFolioAprobacion') }}</small>
+          <small class="error-message" *ngIf="mostrarError('fechaFolioAprobacion')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divFechaTratamiento']">
           <label for="clnFechaTratamiento">F. inicio tratamiento</label>
           <input id="clnFechaTratamiento" type="date" formControlName="fechaInicioTratamiento" [class.ng-invalid]="mostrarError('fechaInicioTratamiento')" (change)="onFechaBaseChange()">
-          <small class="error-message" *ngIf="mostrarError('fechaInicioTratamiento')">{{ obtenerMensajeError('fechaInicioTratamiento') }}</small>
+          <small class="error-message" *ngIf="mostrarError('fechaInicioTratamiento')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divVigenciaFolio']">
           <label for="vigencia_folio">Vigencia de folio</label>
           <select id="vigencia_folio" formControlName="vigenciaFolio" [class.ng-invalid]="mostrarError('vigenciaFolio')" (change)="onChangeVigenciaF()">
             <option *ngFor="let o of opcionesVigenciaF" [value]="o.valor">{{ o.label }}</option>
           </select>
-          <small class="error-message" *ngIf="mostrarError('vigenciaFolio')">{{ obtenerMensajeError('vigenciaFolio') }}</small>
+          <small class="error-message" *ngIf="mostrarError('vigenciaFolio')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divFechaConfirmacionDx']">
           <label for="clnFechaDx">Fecha de confirmación del dx</label>
           <input id="clnFechaDx" type="date" formControlName="fechaDiagnostico" [class.ng-invalid]="mostrarError('fechaDiagnostico')">
-          <small class="error-message" *ngIf="mostrarError('fechaDiagnostico')">{{ obtenerMensajeError('fechaDiagnostico') }}</small>
+          <small class="error-message" *ngIf="mostrarError('fechaDiagnostico')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divFechaVigencia']">
           <label for="fecha_vigencia">F. Vigencia</label>
           <input id="fecha_vigencia" type="date" formControlName="fechaVigencia" readonly [class.ng-invalid]="mostrarError('fechaVigencia')">
-          <small class="error-message" *ngIf="mostrarError('fechaVigencia')">{{ obtenerMensajeError('fechaVigencia') }}</small>
+          <small class="error-message" *ngIf="mostrarError('fechaVigencia')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divTorreControl']">
           <label for="torre_control">Torre de Control</label>
           <input id="torre_control" type="text" pInputText formControlName="torreControl" [class.ng-invalid]="mostrarError('torreControl')" (input)="sanitizarInputNumerico($event, 'torreControl')">
-          <small class="error-message" *ngIf="mostrarError('torreControl')">{{ obtenerMensajeError('torreControl') }}</small>
+          <small class="error-message" *ngIf="mostrarError('torreControl')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divFolioCuponPruebas']">
           <label for="FolioCuponPruebasC">Folio de cupón de pruebas</label>
           <input id="FolioCuponPruebasC" type="text" pInputText formControlName="folioCupon" [class.ng-invalid]="mostrarError('folioCupon')">
-          <small class="error-message" *ngIf="mostrarError('folioCupon')">{{ obtenerMensajeError('folioCupon') }}</small>
+          <small class="error-message" *ngIf="mostrarError('folioCupon')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divFechaFolioReceta']">
           <label for="clnFechaFolioReceta">Fecha de folio de receta</label>
           <input id="clnFechaFolioReceta" type="date" formControlName="fechaFolioReceta" [class.ng-invalid]="mostrarError('fechaFolioReceta')">
-          <small class="error-message" *ngIf="mostrarError('fechaFolioReceta')">{{ obtenerMensajeError('fechaFolioReceta') }}</small>
+          <small class="error-message" *ngIf="mostrarError('fechaFolioReceta')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divFechaSometimiento']">
           <label for="clnFechaSometimiento">F. de sometimiento</label>
           <input id="clnFechaSometimiento" type="date" formControlName="fechaSometimiento" [class.ng-invalid]="mostrarError('fechaSometimiento')">
-          <small class="error-message" *ngIf="mostrarError('fechaSometimiento')">{{ obtenerMensajeError('fechaSometimiento') }}</small>
+          <small class="error-message" *ngIf="mostrarError('fechaSometimiento')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divFolioPepmae']">
           <label for="folio_pepmae">Folio PEPMAE</label>
           <input id="folio_pepmae" type="text" pInputText formControlName="folioPepmae" [class.ng-invalid]="mostrarError('folioPepmae')">
-          <small class="error-message" *ngIf="mostrarError('folioPepmae')">{{ obtenerMensajeError('folioPepmae') }}</small>
+          <small class="error-message" *ngIf="mostrarError('folioPepmae')">Campo requerido</small>
         </div>
         
         <div class="campo campo-completo" *ngIf="visibilidad['divPrimeraInmunoDerma']">
@@ -346,13 +346,13 @@
             <p-radioButton name="resPrimeraVezInmunoDerma" value="0" formControlName="primeraVezInmuno" inputId="inmunoNo"></p-radioButton>
             <label for="inmunoNo" class="radio-label">No</label>
           </div>
-          <small class="error-message" *ngIf="mostrarError('primeraVezInmuno')">{{ obtenerMensajeError('primeraVezInmuno') }}</small>
+          <small class="error-message" *ngIf="mostrarError('primeraVezInmuno')">Campo requerido</small>
         </div>
 
         <div class="campo campo-completo" *ngIf="visibilidad['divTMedicamentoReciAteriormente']">
           <label for="TMedicamentoReciAteriormente">¿Tipo de medicamento estaba recibiendo anteriormente?</label>
           <input id="TMedicamentoReciAteriormente" type="text" pInputText formControlName="medicamentoPrevio" [class.ng-invalid]="mostrarError('medicamentoPrevio')">
-          <small class="error-message" *ngIf="mostrarError('medicamentoPrevio')">{{ obtenerMensajeError('medicamentoPrevio') }}</small>
+          <small class="error-message" *ngIf="mostrarError('medicamentoPrevio')">Campo requerido</small>
         </div>
 
         <div class="campo" *ngIf="visibilidad['divFrecuaneciaAplicacion']">
@@ -360,45 +360,45 @@
           <select id="FrecuaneciaAplicacion" formControlName="frecuenciaAplicacion" [class.ng-invalid]="mostrarError('frecuenciaAplicacion')">
              <option *ngFor="let o of opcionesFrecuenciaAplicacion" [value]="o.valor">{{ o.label }}</option>
           </select>
-          <small class="error-message" *ngIf="mostrarError('frecuenciaAplicacion')">{{ obtenerMensajeError('frecuenciaAplicacion') }}</small>
+          <small class="error-message" *ngIf="mostrarError('frecuenciaAplicacion')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divPresentacionMedicamneto']">
           <label for="PresentacionMedicamneto">Presentación de medicamento</label>
           <select id="PresentacionMedicamneto" formControlName="idPresentacionMedicamento" [class.ng-invalid]="mostrarError('idPresentacionMedicamento')" (change)="onChangePresentacion()">
              <option *ngFor="let o of opcionesPresentacionMedicamento" [value]="o.valor">{{ o.label }}</option>
           </select>
-          <small class="error-message" *ngIf="mostrarError('idPresentacionMedicamento')">{{ obtenerMensajeError('idPresentacionMedicamento') }}</small>
+          <small class="error-message" *ngIf="mostrarError('idPresentacionMedicamento')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divFrascosMedicamnetos']">
           <label for="clnFrascosMedicamnetos">Frasco de medicamento</label>
           <select id="clnFrascosMedicamnetos" formControlName="numeroFrascos" [class.ng-invalid]="mostrarError('numeroFrascos')">
              <option *ngFor="let o of opcionesFrascosMedicamentos" [value]="o.valor">{{ o.label }}</option>
           </select>
-          <small class="error-message" *ngIf="mostrarError('numeroFrascos')">{{ obtenerMensajeError('numeroFrascos') }}</small>
+          <small class="error-message" *ngIf="mostrarError('numeroFrascos')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divJeringaPrellenada']">
           <label for="clnJeringaPrellenada">Jeringa prellenada</label>
           <select id="clnJeringaPrellenada" formControlName="jeringas" [class.ng-invalid]="mostrarError('jeringas')">
              <option *ngFor="let o of opcionesJeringaPrellenada" [value]="o.valor">{{ o.label }}</option>
           </select>
-          <small class="error-message" *ngIf="mostrarError('jeringas')">{{ obtenerMensajeError('jeringas') }}</small>
+          <small class="error-message" *ngIf="mostrarError('jeringas')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divOTROVig']">
           <label for="otra_vigencia">Otra vigencia de folio (meses)</label>
           <input id="otra_vigencia" type="text" pInputText formControlName="otraVigencia" maxlength="2" [class.ng-invalid]="mostrarError('otraVigencia')" (input)="onOtroVigenciaChange()">
-          <small class="error-message" *ngIf="mostrarError('otraVigencia')">{{ obtenerMensajeError('otraVigencia') }}</small>
+          <small class="error-message" *ngIf="mostrarError('otraVigencia')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divDosificacion']">
           <label for="dosificacion">Dosificación</label>
           <select id="dosificacion" formControlName="dosificacion" [class.ng-invalid]="mostrarError('dosificacion')">
              <option *ngFor="let o of opcionesDosificacion" [value]="o.valor">{{ o.label }}</option>
           </select>
-          <small class="error-message" *ngIf="mostrarError('dosificacion')">{{ obtenerMensajeError('dosificacion') }}</small>
+          <small class="error-message" *ngIf="mostrarError('dosificacion')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divOTRODos']">
           <label for="otroDos">Otra dosificación</label>
           <input id="otroDos" type="text" pInputText formControlName="otraDosificacion" [class.ng-invalid]="mostrarError('otraDosificacion')">
-          <small class="error-message" *ngIf="mostrarError('otraDosificacion')">{{ obtenerMensajeError('otraDosificacion') }}</small>
+          <small class="error-message" *ngIf="mostrarError('otraDosificacion')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divPacientePediatrico']">
           <label for="clnPacientePediatrico">¿Paciente pediátrico?</label>
@@ -407,7 +407,7 @@
              <option value="2">Si</option>
              <option value="1">No</option>
           </select>
-          <small class="error-message" *ngIf="mostrarError('esPediatrico')">{{ obtenerMensajeError('esPediatrico') }}</small>
+          <small class="error-message" *ngIf="mostrarError('esPediatrico')">Campo requerido</small>
         </div>
       </div>
 
@@ -429,7 +429,7 @@
                [disabled]="cargandoDiagnosticoGIL"
              ></p-autoComplete>
              <p-progressSpinner *ngIf="cargandoDiagnosticoGIL" class="inline-spinner" [style]="{ width: '14px', height: '14px' }" strokeWidth="6"></p-progressSpinner>
-             <small class="error-message" *ngIf="mostrarError('diagnosticoGil')">{{ obtenerMensajeError('diagnosticoGil') }}</small>
+             <small class="error-message" *ngIf="mostrarError('diagnosticoGil')">Campo requerido</small>
            </div>
         </div>
         <div class="fila-campos">
@@ -439,7 +439,7 @@
                 <p-radioButton name="resPrimeraVezEM" value="1" formControlName="primeraVezEm" label="Si"></p-radioButton>
                 <p-radioButton name="resPrimeraVezEM" value="0" formControlName="primeraVezEm" label="No"></p-radioButton>
              </div>
-             <small class="error-message" *ngIf="mostrarError('primeraVezEm')">{{ obtenerMensajeError('primeraVezEm') }}</small>
+             <small class="error-message" *ngIf="mostrarError('primeraVezEm')">Campo requerido</small>
            </div>
         </div>
       </div>
@@ -462,7 +462,7 @@
                [disabled]="cargandoDiagnostico"
             ></p-autoComplete>
             <p-progressSpinner *ngIf="cargandoDiagnostico" class="inline-spinner" [style]="{ width: '14px', height: '14px' }" strokeWidth="6"></p-progressSpinner>
-            <small class="error-message" *ngIf="mostrarError('diagnosticoOncologia')">{{ obtenerMensajeError('diagnosticoOncologia') }}</small>
+            <small class="error-message" *ngIf="mostrarError('diagnosticoOncologia')">Campo requerido</small>
           </div>
         </div>
         <div class="fila-campos">
@@ -472,7 +472,7 @@
                 <p-radioButton name="resultadoQ" value="1" formControlName="resultadoQ" label="Si"></p-radioButton>
                 <p-radioButton name="resultadoQ" value="0" formControlName="resultadoQ" label="No"></p-radioButton>
              </div>
-             <small class="error-message" *ngIf="mostrarError('resultadoQ')">{{ obtenerMensajeError('resultadoQ') }}</small>
+             <small class="error-message" *ngIf="mostrarError('resultadoQ')">Campo requerido</small>
            </div>
         </div>
         <div class="fila-campos">
@@ -482,7 +482,7 @@
                 <p-radioButton name="resultadoGM" value="1" formControlName="resultadoGm" label="Si"></p-radioButton>
                 <p-radioButton name="resultadoGM" value="0" formControlName="resultadoGm" label="No"></p-radioButton>
              </div>
-             <small class="error-message" *ngIf="mostrarError('resultadoGm')">{{ obtenerMensajeError('resultadoGm') }}</small>
+             <small class="error-message" *ngIf="mostrarError('resultadoGm')">Campo requerido</small>
            </div>
         </div>
         <div class="fila-campos">
@@ -492,7 +492,7 @@
                 <p-radioButton name="resultadoBM" value="1" formControlName="resultadoBm" label="Maligna (cancer)"></p-radioButton>
                 <p-radioButton name="resultadoBM" value="0" formControlName="resultadoBm" label="Benigna"></p-radioButton>
              </div>
-             <small class="error-message" *ngIf="mostrarError('resultadoBm')">{{ obtenerMensajeError('resultadoBm') }}</small>
+             <small class="error-message" *ngIf="mostrarError('resultadoBm')">Campo requerido</small>
            </div>
         </div>
         <div class="fila-campos">
@@ -502,7 +502,7 @@
                 <p-radioButton name="resultadoTC" value="1" formControlName="resultadoTc" label="Si"></p-radioButton>
                 <p-radioButton name="resultadoTC" value="0" formControlName="resultadoTc" label="No"></p-radioButton>
              </div>
-             <small class="error-message" *ngIf="mostrarError('resultadoTc')">{{ obtenerMensajeError('resultadoTc') }}</small>
+             <small class="error-message" *ngIf="mostrarError('resultadoTc')">Campo requerido</small>
            </div>
         </div>
         
@@ -522,7 +522,7 @@
                 [disabled]="cargandoTratamiento"
               ></p-autoComplete>
               <p-progressSpinner *ngIf="cargandoTratamiento" class="inline-spinner" [style]="{ width: '14px', height: '14px' }" strokeWidth="6"></p-progressSpinner>
-              <small class="error-message" *ngIf="mostrarError('tratamientoOncologia')">{{ obtenerMensajeError('tratamientoOncologia') }}</small>
+              <small class="error-message" *ngIf="mostrarError('tratamientoOncologia')">Campo requerido</small>
             </div>
            <div class="campo">
              <label for="clnDosis">Dosis Optima</label>
@@ -542,7 +542,7 @@
              <p-checkbox formControlName="bndResometimiento" [binary]="true" inputId="checkResometimiento"></p-checkbox>
              <label for="checkResometimiento" style="margin-bottom: 0; cursor: pointer; margin-left: 8px;">Resometimiento</label>
            </div>
-           <small class="error-message" *ngIf="mostrarError('bndResometimiento')">{{ obtenerMensajeError('bndResometimiento') }}</small>
+           <small class="error-message" *ngIf="mostrarError('bndResometimiento')">Campo requerido</small>
          </div>
       </div>
 
@@ -552,19 +552,19 @@
           <select id="clasificaciones_clinicas" formControlName="clasificaciones" [class.ng-invalid]="mostrarError('clasificaciones')">
               <option *ngFor="let o of opcionesClasificaciones" [value]="o.valor">{{ o.label }}</option>
            </select>
-           <small class="error-message" *ngIf="mostrarError('clasificaciones')">{{ obtenerMensajeError('clasificaciones') }}</small>
+           <small class="error-message" *ngIf="mostrarError('clasificaciones')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divFechaClasificacion']">
            <label for="clnFechaClasificacion">Fecha de Clasificación</label>
            <input id="clnFechaClasificacion" type="date" formControlName="fechaClasificacion" [class.ng-invalid]="mostrarError('fechaClasificacion')">
-           <small class="error-message" *ngIf="mostrarError('fechaClasificacion')">{{ obtenerMensajeError('fechaClasificacion') }}</small>
+           <small class="error-message" *ngIf="mostrarError('fechaClasificacion')">Campo requerido</small>
         </div>
         <div class="campo" *ngIf="visibilidad['divClasificacionClinica']">
            <label for="clnClasificacionClinica">Clasificación Clinica</label>
            <select id="clnClasificacionClinica" formControlName="clasificacionClinica" [class.ng-invalid]="mostrarError('clasificacionClinica')">
               <option *ngFor="let o of opcionesClasificacionClinica" [value]="o.valor">{{ o.label }}</option>
            </select>
-           <small class="error-message" *ngIf="mostrarError('clasificacionClinica')">{{ obtenerMensajeError('clasificacionClinica') }}</small>
+           <small class="error-message" *ngIf="mostrarError('clasificacionClinica')">Campo requerido</small>
         </div>
       </div>
 
@@ -587,7 +587,7 @@
                    <label for="noPx" class="radio-label">No</label>
                 </div>
                 </div>
-                <small class="error-message" *ngIf="mostrarError('esContactable')">{{ obtenerMensajeError('esContactable') }}</small>
+                <small class="error-message" *ngIf="mostrarError('esContactable')">Campo requerido</small>
                 </fieldset>
           </div>
         </div>
@@ -595,21 +595,21 @@
     <div class="seccion-formulario">
       <h3 class="titulo-seccion">Responsable o cuidador</h3>
 
-      <div class="fila-campos">
-        <div class="campo">
+      <div class="formulario-grid">
+        <div class="campo campo-4">
           <label for="responsableNombre">Nombre Completo</label>
           <input id="responsableNombre" type="text" pInputText formControlName="nombreResponsable" [class.ng-invalid]="mostrarError('nombreResponsable')" placeholder="Nombre del responsable" />
-          <small class="error-message" *ngIf="mostrarError('nombreResponsable')">{{ obtenerMensajeError('nombreResponsable') }}</small>
+          <small class="error-message" *ngIf="mostrarError('nombreResponsable')">Campo requerido</small>
         </div>
-        <div class="campo">
+        <div class="campo campo-4">
           <label for="responsableTelefono">Teléfono</label>
           <input id="responsableTelefono" type="tel" pInputText formControlName="telefonoResponsable" [class.ng-invalid]="mostrarError('telefonoResponsable')" placeholder="10 dígitos" />
-          <small class="error-message" *ngIf="mostrarError('telefonoResponsable')">{{ obtenerMensajeError('telefonoResponsable') }}</small>
+          <small class="error-message" *ngIf="mostrarError('telefonoResponsable')">Mínimo 10 dígitos</small>
         </div>
-        <div class="campo">
+        <div class="campo campo-4">
           <label for="responsableCorreo">Correo</label>
           <input id="responsableCorreo" type="email" pInputText formControlName="correoResponsable" [class.ng-invalid]="mostrarError('correoResponsable')" placeholder="correo@ejemplo.com" />
-          <small class="error-message" *ngIf="mostrarError('correoResponsable')">{{ obtenerMensajeError('correoResponsable') }}</small>
+          <small class="error-message" *ngIf="mostrarError('correoResponsable')">Formato de correo inválido</small>
         </div>
       </div>
     </div>
@@ -618,8 +618,8 @@
     <div class="seccion-formulario">
       <h3 class="titulo-seccion">Aviso de privacidad</h3>
 
-      <div class="fila-campos">
-        <div class="campo campo-completo">
+      <div class="formulario-grid">
+        <div class="campo campo-12">
           <label>¿Se firmó aviso de privacidad y consentimiento informado?</label>
           <div class="campo-radio">
             <p-radioButton name="avisoPrivacidad" value="1" formControlName="avisoPrivacidad" inputId="si"></p-radioButton>
@@ -627,7 +627,7 @@
             <p-radioButton name="avisoPrivacidad" value="0" formControlName="avisoPrivacidad" inputId="no"></p-radioButton>
             <label for="no" class="radio-label">No</label>
           </div>
-          <small class="error-message" *ngIf="mostrarError('avisoPrivacidad')">{{ obtenerMensajeError('avisoPrivacidad') }}</small>
+          <small class="error-message" *ngIf="mostrarError('avisoPrivacidad')">Campo requerido</small>
         </div>
       </div>
     </div>

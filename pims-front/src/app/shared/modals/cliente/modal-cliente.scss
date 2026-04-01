@@ -34,6 +34,11 @@
   @media (max-width: 768px) { flex-direction: column; gap: 0.5rem; }
 }
 
+.fila-campos-responsable {
+  @extend .fila-campos;
+  justify-content: space-between;
+}
+
 .campo {
   flex: 1;
   display: flex;
@@ -59,6 +64,7 @@
 
 .grid-formulario {
   display: grid;
+  width: 100%;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 1rem;
   margin-bottom: 1rem;
@@ -99,7 +105,6 @@
 }
 
 .campo .p-autocomplete { position: relative; }
-
 // Estilos para el fieldset de Paciente Contactable
 .pacs-fieldset {
   border: 1px solid #ced4da;
@@ -134,3 +139,59 @@
     gap: 0.5rem;
   }
 }
+
+.formulario-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1.5rem;
+  box-sizing: border-box;
+}
+
+.campo-12 {
+  grid-column: span 12;
+}
+
+.campo-4 {
+  grid-column: span 4;
+}
+
+.campo-6 {
+  grid-column: span 6;
+}
+
+@media (max-width: 768px) {
+  .formulario-grid {
+    grid-template-columns: 1fr;
+  }
+  .campo-12,
+  .campo-4,
+  .campo-6 {
+    grid-column: span 1;
+  }
+}
+
+:host ::ng-deep {
+  // Fuerza al contenedor del AutoComplete a comportarse como un grupo unido
+  .p-autocomplete {
+    display: flex !important;
+    width: 100% !important;
+
+    // El input debe crecer para ocupar el espacio, pero dejando lugar al botón
+    .p-autocomplete-input {
+      flex: 1 1 auto !important;
+      width: 1% !important; // Truco CSS para que el input no empuje el botón afuera
+      border-top-right-radius: 0 !important; // Quita redondeado para unirlo al botón
+      border-bottom-right-radius: 0 !important;
+    }
+
+    // El botón se queda pegado a la derecha sin cambiar de tamaño
+    .p-autocomplete-dropdown {
+      flex: 0 0 auto !important;
+      width: 3rem !important; // Ancho estándar del botón
+      border-top-left-radius: 0 !important; // Une el botón al input
+      border-bottom-left-radius: 0 !important;
+    }
+  }
+}
+

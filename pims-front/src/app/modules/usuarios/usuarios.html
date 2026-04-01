@@ -66,7 +66,7 @@
             </td>
             <td class="col-nombre">
               <div class="usuario-info">
-                <div class="avatar">{{ obtenerIniciales(usuario.nombreCompleto) }}</div>
+                <div class="avatar">{{ obtenerInicialesDesdeNombre(usuario.nombreCompleto) }}</div>
                 <div class="nombre-completo">{{ usuario.nombreCompleto || 'Sin nombre' }}</div>
               </div>
             </td>
@@ -117,7 +117,7 @@
         </button>
         
         <div class="paginas-numeradas">
-          <button *ngFor="let p of obtenerPaginasVisibles()" 
+          <button *ngFor="let p of paginasVisibles" 
                   class="btn-pagina"
                   [class.activa]="p === pagina"
                   (click)="typeof p === 'number' ? irAPagina(p) : null"
@@ -146,7 +146,6 @@
   <!-- Modal de usuario -->
   <app-modal-usuario
     [(visible)]="mostrarModalEditar"
-    [usuarioData]="usuarioSeleccionado"
     [usuarioId]="usuarioIdSeleccionado"
     [modo]="modoModal"
     (usuarioActualizado)="onUsuarioActualizado($event)"

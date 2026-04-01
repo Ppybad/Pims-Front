@@ -1,62 +1,88 @@
 import { Injectable } from '@angular/core';
 import { MessageService } from 'primeng/api';
-import Swal from 'sweetalert2';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationService {
   static instance?: NotificationService;
+
   constructor(private messageService: MessageService) {
     NotificationService.instance = this;
   }
 
+  private addWithStack(message: any) {
+    this.messageService.add({ ...message });
+  }
+
   success(title: string, text?: string) {
-    return Swal.fire({ icon: 'success', title, text });
+    this.addWithStack({
+      severity: 'success',
+      summary: title || 'Éxito',
+      detail: text || '',
+      key: 'global',
+      life: 6000
+    });
+    return Promise.resolve(true);
   }
 
   error(title: string, text?: string) {
-    return Swal.fire({ icon: 'error', title, text });
+    this.addWithStack({
+      severity: 'error',
+      summary: title || 'Error',
+      detail: text || '',
+      key: 'global',
+      life: 6000
+    });
+    return Promise.resolve(false);
+  }
+
+  info(title: string, text?: string) {
+    this.addWithStack({
+      severity: 'info',
+      summary: title || 'Información',
+      detail: text || '',
+      key: 'global',
+      life: 6000
+    });
+    return Promise.resolve(true);
   }
 
   toastSuccess(text: string, title: string = '') {
-    this.messageService.add({
+    this.addWithStack({
       severity: 'success',
       summary: title || 'Éxito',
       detail: text,
       key: 'global',
-      life: 3000
+      life: 6000
     });
   }
 
   toastError(text: string, title: string = '') {
-    this.messageService.add({
+    this.addWithStack({
       severity: 'error',
       summary: title || 'Error',
       detail: text,
       key: 'global',
-      life: 4000
+      life: 6000
     });
   }
 
-  toast(severity: 'success' | 'info' | 'warn' | 'error', summary: string, detail: string, life: number = 3000, key: string = 'global') {
-    this.messageService.add({ severity, summary, detail, life, key });
+  toast(severity: 'success' | 'info' | 'warn' | 'error', summary: string, detail: string, life: number = 6000, key: string = 'global') {
+    this.addWithStack({ severity, summary, detail, life, key });
+  }
+
+  static clearAll() {
+    if (NotificationService.instance) {
+      NotificationService.instance.messageService.clear();
+    }
   }
 
   static toastSuccess(text: string, title: string = '') {
     if (NotificationService.instance) {
       NotificationService.instance.toastSuccess(text, title);
     } else {
-      Swal.fire({
-        icon: 'success',
-        title,
-        text,
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true
-      });
+      alert(`${title ? title + '\n\n' : ''}${text}`);
     }
   }
 
@@ -64,28 +90,13 @@ export class NotificationService {
     if (NotificationService.instance) {
       NotificationService.instance.toastError(text, title);
     } else {
-      Swal.fire({
-        icon: 'error',
-        title,
-        text,
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 4000,
-        timerProgressBar: true
-      });
+      alert(`${title ? title + '\n\n' : ''}${text}`);
     }
   }
 
   async confirm(title: string, text?: string, confirmButtonText: string = 'Aceptar', cancelButtonText: string = 'Cancelar'): Promise<boolean> {
-    const result = await Swal.fire({
-      icon: 'question',
-      title,
-      text,
-      showCancelButton: true,
-      confirmButtonText,
-      cancelButtonText
-    });
-    return result.isConfirmed === true;
+    const message = text ? `${title}\n\n${text}` : title;
+    const ok = window.confirm(message);
+    return Promise.resolve(ok);
   }
 }
