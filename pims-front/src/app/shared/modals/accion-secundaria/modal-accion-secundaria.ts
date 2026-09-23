@@ -58,7 +58,7 @@ export class ModalAccionSecundariaComponent implements OnInit {
   mostrarCodigoAutorizacionPaso2: boolean = false;
 
   enviandoPaso1: boolean = false;
-  endpointPaso: string = '/PIMS_PROD/Cliente';
+  endpointPaso: string = '/PIMS/Cliente';
   enviandoPasos: { [key: number]: boolean } = {};
   pasosEnvioConfig: { [key: number]: { form: FormGroup; endpoint: string; bandera?: number } } = {};
 

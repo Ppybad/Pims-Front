@@ -5,6 +5,7 @@ import { OpcionCombo, CombosService } from './combos.service';
 import { NotificationService } from './notification.service';
 import { ClienteBackendDTO, ClienteBusquedaRequest, ClienteForm, ClienteListadoItem } from '../interfaces/cliente.model';
 import { mapClienteBackendToForm, mapClienteFormToBackend, mapRespuestaClientesToListado } from '../utils/clientes-mapper.util';
+import { environment } from '../../../environments/environment';
 
 export interface Cliente {
   idPaciente: string;
@@ -103,7 +104,8 @@ export interface Cliente {
   providedIn: 'root'
 })
 export class ClientesService {
-  private readonly endpointBuscador = '/PIMS/RegistroProspecto?bnd=3';
+  private readonly endpointBuscador = `${environment.baseUrl.replace(/\/$/, '')}/RegistroProspecto`;
+  private readonly banderaBuscador = 3;
 
   constructor(
     private api: ClientesApiService,
@@ -127,7 +129,8 @@ export class ClientesService {
 
   async buscarClientes(estado: EstadoBuscador, filtros: ClienteBusquedaRequest): Promise<{ success: boolean; error?: string }> {
     const config = this.obtenerConfiguracionBuscador();
-    const resultado = await this.buscadorBase.ejecutarBusqueda(config, estado, filtros);
+    const parametros = { ...filtros, bnd: this.banderaBuscador };
+    const resultado = await this.buscadorBase.ejecutarBusqueda(config, estado, parametros);
     if (!resultado.success && resultado.error) {
       NotificationService.toastError(resultado.error, 'Error al buscar clientes');
     }

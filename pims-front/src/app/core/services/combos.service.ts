@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { httpGet, httpPost, HttpResponse } from '../utils/http-utils';
+import { environment } from '../../../environments/environment';
 
 export interface OpcionCombo {
   valor: string;
@@ -11,12 +12,13 @@ export interface OpcionCombo {
 })
 export class CombosService {
 
+  private readonly baseUrl = environment.baseUrl.replace(/\/$/, '');
+  private readonly endpoint = '/ComboLoader';
+
   // Cache para optimización de catálogos estáticos
   private cacheVigenciaFolio: OpcionCombo[] | null = null;
   private cacheFrecuenciaAplicacion: OpcionCombo[] | null = null;
   private cachePresentacionMedicamento: OpcionCombo[] | null = null;
-  endpoint = '/PIMS/';
-
   /**
    * Cargar catálogo de Clasificación Clínica (Legacy: mostratClasificacionClinica)
    * POST a ComboLoader con bnd=143
@@ -24,7 +26,7 @@ export class CombosService {
   async cargarClasificacionClinica(): Promise<OpcionCombo[]> {
     try {
       console.log('🩺 Cargando clasificación clínica (bnd=143)...');
-      const endpoint = this.endpoint + 'ComboLoader';
+      const endpoint = this.baseUrl + this.endpoint;
       const response = await httpPost<any>(
         endpoint,
         { bnd: 143 },
@@ -59,9 +61,9 @@ export class CombosService {
    */
   async cargarHospitales(): Promise<OpcionCombo[]> {
     try {
-      console.log('🏥 Cargando hospitales desde ' + this.endpoint + 'ComboLoader?bnd=109...');
+      console.log('🏥 Cargando hospitales desde ' + (this.baseUrl + this.endpoint) + '?bnd=109...');
       
-      const response = await httpGet<any>(this.endpoint + 'ComboLoader?bnd=109');
+      const response = await httpGet<any>(this.baseUrl + this.endpoint + '?bnd=109');
       
       if (response.success && response.data) {
         console.log('📦 Respuesta del servidor para hospitales:', response.data);
@@ -99,9 +101,9 @@ export class CombosService {
    */
   async cargarMoleculas(): Promise<OpcionCombo[]> {
     try {
-      console.log('Cargando moléculas desde ' + this.endpoint + 'ComboLoader?bnd=110...');
+      console.log('Cargando moléculas desde ' + (this.baseUrl + this.endpoint) + '?bnd=110...');
       
-      const response = await httpGet<any>(this.endpoint + 'ComboLoader?bnd=110');
+      const response = await httpGet<any>(this.baseUrl + this.endpoint + '?bnd=110');
       
       if (response.success && response.data) {
         console.log('Respuesta del servidor para moléculas:', response.data);
@@ -139,9 +141,9 @@ export class CombosService {
    */
   async cargarComboGenericoDetallado(bnd: string): Promise<any[]> {
     try {
-      console.log(`Cargando combo detallado desde ${this.endpoint}ComboLoader?bnd=${bnd}...`);
+      console.log(`Cargando combo detallado desde ${this.baseUrl + this.endpoint}?bnd=${bnd}...`);
       
-      const response = await httpGet<any>(this.endpoint + 'ComboLoader?bnd=' + bnd);
+      const response = await httpGet<any>(this.baseUrl + this.endpoint + '?bnd=' + bnd);
       
       if (response.success && response.data) {
         const comboData = response.data.data || response.data.records || response.data || [];
@@ -168,9 +170,9 @@ export class CombosService {
    */
   async cargarComboGenerico(bnd: string): Promise<OpcionCombo[]> {
     try {
-      console.log(`Cargando combo genérico desde ${this.endpoint}ComboLoader?bnd=${bnd}...`);
+      console.log(`Cargando combo genérico desde ${this.baseUrl + this.endpoint}?bnd=${bnd}...`);
       
-      const response = await httpGet<any>(this.endpoint + 'ComboLoader?bnd=' + bnd);
+      const response = await httpGet<any>(this.baseUrl + this.endpoint + '?bnd=' + bnd);
       
       if (response.success && response.data) {
         console.log(`Respuesta del servidor para combo bnd=${bnd}:`, response.data);
@@ -209,7 +211,7 @@ export class CombosService {
   async cargarComboGenericoPost(bnd: number): Promise<any> {
     try {
       console.log(`Cargando combo genérico POST bnd=${bnd}...`);
-      const response = await httpPost<any>(this.endpoint + 'ComboLoader', { bnd }, undefined, true);
+      const response = await httpPost<any>(this.baseUrl + this.endpoint, { bnd }, undefined, true);
       
       if (response.success && response.data) {
         return response.data; // Retorna data cruda para procesar en el componente
@@ -227,9 +229,9 @@ export class CombosService {
    */
   async cargarEstados(): Promise<OpcionCombo[]> {
     try {
-      console.log('🌎 Cargando estados desde ' + this.endpoint + 'ComboLoader (POST bnd=1)...');
+      console.log('🌎 Cargando estados desde ' + (this.baseUrl + this.endpoint) + ' (POST bnd=1)...');
 
-      const response = await httpPost<any>(this.endpoint + 'ComboLoader', { bnd: 1, qry: 1, idCampo: 'p1', campo: 'p2' }, undefined, true);
+      const response = await httpPost<any>(this.baseUrl + this.endpoint, { bnd: 1, qry: 1, idCampo: 'p1', campo: 'p2' }, undefined, true);
 
       if (response.success && response.data) {
         console.log('📦 Respuesta del servidor para estados:', response.data);
@@ -271,9 +273,9 @@ export class CombosService {
       if (!edo || edo === '0') {
         return [{ valor: '0', label: '-- seleccione --' }];
       }
-      console.log(`🏙️ Cargando municipios para estado="${edo}" desde ${this.endpoint}ComboLoader...`);
+      console.log(`🏙️ Cargando municipios para estado="${edo}" desde ${this.baseUrl + this.endpoint}...`);
 
-      const response = await httpPost<any>(this.endpoint + 'ComboLoader', { bnd: 1, qry: 166, edo, idCampo: 'p1', campo: 'p2' }, undefined, true);
+      const response = await httpPost<any>(this.baseUrl + this.endpoint, { bnd: 1, qry: 166, edo, idCampo: 'p1', campo: 'p2' }, undefined, true);
 
       if (response.success && response.data) {
         console.log('📦 Respuesta del servidor para municipios:', response.data);
@@ -309,7 +311,7 @@ export class CombosService {
     try {
       console.log('🧬 Cargando patologías (bnd=96, qry=160)...');
       const response = await httpPost<any>(
-        this.endpoint + 'ComboLoader',
+        this.baseUrl + this.endpoint,
         { bnd: 96, qry: 160, idCampo: 'p1', campo: 'p2' },
         undefined,
         true
@@ -340,7 +342,7 @@ export class CombosService {
     try {
       console.log('🧪 Cargando catálogo de moléculas (bnd=96, qry=159)...');
       const response = await httpPost<any>(
-        this.endpoint + 'ComboLoader',
+        this.baseUrl + this.endpoint,
         { bnd: 96, qry: 159, idCampo: 'p1', campo: 'p2' },
         undefined,
         true
@@ -366,7 +368,7 @@ export class CombosService {
     try {
       console.log('👤 Cargando Tipo Persona (bnd=140) para pat=', patologia, ' mol=', molecula);
       const response = await httpPost<any>(
-        this.endpoint + 'ComboLoader',
+        this.baseUrl + this.endpoint,
         { bnd: 140, patologia, molecula, tipoPer },
         undefined,
         true
@@ -398,7 +400,7 @@ export class CombosService {
     try {
       console.log('🧾 Cargando Perfiles (bnd=140) para pat=', patologia, ' mol=', molecula, ' tipo=', tipoPer);
       const response = await httpPost<any>(
-        this.endpoint + 'ComboLoader',
+        this.baseUrl + this.endpoint,
         { bnd: 140, patologia, molecula, tipoPer },
         undefined,
         true
@@ -429,7 +431,7 @@ export class CombosService {
   async cargarInstituciones(): Promise<OpcionCombo[]> {
     try {
       console.log('🏥 Cargando instituciones (bnd=96, qry=161)...');
-      const response = await httpPost<any>(this.endpoint + 'ComboLoader', { bnd: 96, qry: 161, idCampo: 'p1', campo: 'p2' }, undefined, true);
+      const response = await httpPost<any>(this.baseUrl + this.endpoint, { bnd: 96, qry: 161, idCampo: 'p1', campo: 'p2' }, undefined, true);
       if (response.success && response.data) {
         const data = response.data.records || response.data.data || response.data || [];
         const arr = Array.isArray(data) ? data : [];
@@ -455,7 +457,7 @@ export class CombosService {
   async cargarSedes(): Promise<OpcionCombo[]> {
     try {
       console.log('🏨 Cargando sedes (bnd=96, qry=162)...');
-      const response = await httpPost<any>(this.endpoint + 'ComboLoader', { bnd: 96, qry: 162, idCampo: 'p1', campo: 'p2' }, undefined, true);
+      const response = await httpPost<any>(this.baseUrl + this.endpoint, { bnd: 96, qry: 162, idCampo: 'p1', campo: 'p2' }, undefined, true);
       if (response.success && response.data) {
         const data = response.data.records || response.data.data || response.data || [];
         const arr = Array.isArray(data) ? data : [];
@@ -484,7 +486,7 @@ export class CombosService {
         return [{ valor: '0', label: '-- seleccione --' }];
       }
       console.log(`🏥 Cargando hospitales (bnd=108) para institucion=${institucion}, sede=${sede}...`);
-      const response = await httpPost<any>(this.endpoint + 'ComboLoader', { bnd: 108, sede, institucion }, undefined, true);
+      const response = await httpPost<any>(this.baseUrl + this.endpoint, { bnd: 108, sede, institucion }, undefined, true);
       if (response.success && response.data) {
         const data = response.data.data || response.data.records || response.data || [];
         const arr = Array.isArray(data) ? data : [];
@@ -510,7 +512,7 @@ export class CombosService {
   async cargarDetallesHospital(idHospital: string): Promise<{ clues: string; ciudad: string; estado: string; direccion: string } | null> {
     try {
       if (!idHospital || idHospital === '0') return null;
-      const response = await httpPost<any>(this.endpoint + 'ComboLoader', { bnd: 125, idHospital }, undefined, true);
+      const response = await httpPost<any>(this.baseUrl + this.endpoint, { bnd: 125, idHospital }, undefined, true);
       if (response.success && response.data) {
         const data = response.data.data || response.data.records || response.data || [];
         const item = Array.isArray(data) ? data[0] : null;
@@ -543,7 +545,7 @@ export class CombosService {
     try {
       console.log('🩺 Cargando médicos (bnd=98, qry=167) para datalist...');
       const response = await httpPost<any>(
-        this.endpoint + 'ComboLoader',
+        this.baseUrl + this.endpoint,
         { bnd: 98, qry: 167, idCampo: 'p1', campo: 'p2' },
         undefined,
         true
@@ -570,7 +572,7 @@ export class CombosService {
     try {
       if (!medicoId) return null;
       const response = await httpPost<any>(
-        this.endpoint + 'ComboLoader',
+        this.baseUrl + this.endpoint,
         { bnd: 126, qry: 172, medico: medicoId, idCampo: 'p1', campo: 'p2', especialidad: 'p3', correo: 'p4', telefono: 'p5' },
         undefined,
         true
@@ -605,7 +607,7 @@ export class CombosService {
   async cargarVigenciaFolio(): Promise<OpcionCombo[]> {
     try {
       console.log('📅 Cargando vigencia folio (bnd=111)...');
-      const response = await httpPost<any>(this.endpoint + 'ComboLoader', { bnd: 111 }, undefined, true);
+      const response = await httpPost<any>(this.baseUrl + this.endpoint, { bnd: 111 }, undefined, true);
       
       if (response.success && response.data) {
         const data = response.data.records || response.data.data || response.data || [];
@@ -642,7 +644,7 @@ export class CombosService {
     try {
       console.log(`💊 Cargando detalle tratamiento ${idTratamiento} (bnd=115)...`);
       const response = await httpPost<any>(
-        this.endpoint + 'ComboLoader',
+        this.baseUrl + this.endpoint,
         { bnd: 115, id: idTratamiento },
         undefined,
         true
@@ -670,7 +672,7 @@ export class CombosService {
   async cargarFrecuenciaAplicacion(): Promise<OpcionCombo[]> {
     try {
       console.log('⏰ Cargando frecuencia aplicación (bnd=120)...');
-      const response = await httpPost<any>(this.endpoint + 'ComboLoader', { bnd: 120 }, undefined, true);
+      const response = await httpPost<any>(this.baseUrl + this.endpoint, { bnd: 120 }, undefined, true);
       
       if (response.success && response.data) {
         const data = response.data.data || response.data.records || response.data || [];
@@ -703,7 +705,7 @@ export class CombosService {
       console.log(`💊 Cargando dosificación (bnd=${bnd}) via POST...`);
       // Usamos POST como en el legacy para asegurar compatibilidad con parámetros bnd
       const response = await httpPost<any>(
-        this.endpoint + 'ComboLoader', 
+        this.baseUrl + this.endpoint, 
         { bnd: bnd, idCampo: 'p1', campo: 'p2' }, 
         undefined, 
         true
@@ -741,7 +743,7 @@ export class CombosService {
 
     try {
       console.log('💊 Cargando presentación medicamento (bnd=121)...');
-      const response = await httpPost<any>(this.endpoint + 'ComboLoader', { bnd: 121 }, undefined, true);
+      const response = await httpPost<any>(this.baseUrl + this.endpoint, { bnd: 121 }, undefined, true);
       
       if (response.success && response.data) {
         const data = response.data.data || response.data.records || response.data || [];
@@ -791,7 +793,7 @@ export class CombosService {
     try {
       console.log(`🩺 Cargando diagnóstico para patología=${patologiaId} (bnd=116)...`);
       const response = await httpPost<any>(
-        this.endpoint + 'ComboLoader',
+        this.baseUrl + this.endpoint,
         { bnd: 116, patologia: patologiaId },
         undefined,
         true
@@ -825,7 +827,7 @@ export class CombosService {
     try {
       console.log('💊 Cargando tratamientos (bnd=114)...');
       const response = await httpPost<any>(
-        this.endpoint + 'ComboLoader',
+        this.baseUrl + this.endpoint,
         { bnd: 114 },
         undefined,
         true

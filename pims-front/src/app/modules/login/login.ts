@@ -33,6 +33,8 @@ export class Login {
   password = '';
   error = '';
   endpoint = '/PIMS/';
+  endpointAccesoWebApp = '/AccesoWebApp';
+  bnd = 1;
 
   constructor(private auth: Auth, private router: Router, private notification: NotificationService) {}
 
@@ -44,7 +46,7 @@ export class Login {
   }
 
   async loginWithUtilities(username: string, password: string) {
-    const endpoint = this.endpoint + 'AccesoWebApp?bnd=1';
+    const endpoint = this.endpoint + this.endpointAccesoWebApp + '?bnd=' + this.bnd;
     const result = await this.auth.loginBackend(username, password, endpoint);
     if (result.success && result.data?.success === true) {
       this.auth.notifyLoginSuccess(password);

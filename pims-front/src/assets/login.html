@@ -49,9 +49,11 @@
           const contrasena = document.querySelector('#contrasena').value.trim();
           const btn = document.querySelector('#btnSubmit');
           if(usuario === "" || contrasena === ""){
-              Swal.fire("Todos los campos son obligatorios", "", "error");
+              Swal.fire("Todos los campos son obligatoriossxs", "", "error");
               return;
           }
+          alert(usuario);
+          alert(contrasena);  
           $.ajax({
               url: '/PIMS/AccesoWebApp?bnd=1', // ruta relativa para que el dev-server proxy la reenvíe
               type: 'POST',

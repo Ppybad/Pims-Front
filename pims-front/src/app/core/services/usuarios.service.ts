@@ -5,12 +5,14 @@ import { OpcionCombo } from './combos.service';
 import { NotificationService } from './notification.service';
 import { UsuarioForm, UsuarioListadoItem, UsuarioBusquedaRequest, UsuarioBackendDTO } from '../interfaces/usuario.model';
 import { mapRespuestaUsuariosToListado, mapUsuarioBackendToForm, mapUsuarioFormToBackend } from '../utils/usuarios-mapper.util';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UsuariosService {
-  private readonly endpointBuscador = '/PIMS/Usuario?bnd=15';
+  private readonly endpointBuscador = `${environment.baseUrl.replace(/\/$/, '')}/Usuario`;
+  private readonly banderaBuscador = 15;
 
   constructor(
     private api: UsuariosApiService,
@@ -33,7 +35,8 @@ export class UsuariosService {
 
   async buscarUsuarios(estado: EstadoBuscador, filtros: UsuarioBusquedaRequest): Promise<{ success: boolean; error?: string }> {
     const config = this.obtenerConfiguracionBuscador();
-    const resultado = await this.buscadorBase.ejecutarBusqueda(config, estado, filtros);
+    const parametros = { ...filtros, bnd: this.banderaBuscador };
+    const resultado = await this.buscadorBase.ejecutarBusqueda(config, estado, parametros);
     if (!resultado.success && resultado.error) {
       NotificationService.toastError(resultado.error, 'Error al buscar usuarios');
     }
